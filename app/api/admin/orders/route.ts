@@ -130,14 +130,16 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: updateError.message }, { status: 500 });
   }
 
-  // ── Fire the relevant customer notification, only on first transition ──────
+  // ── Send the relevant customer notification, only on first transition ─────
+  // Each send is awaited: on Vercel a function can be frozen as soon as it has replied, so a send
+  // that is merely started (not awaited) can be cut off, leaving the email unsent or its log unwritten.
   const notifyError = (err: unknown) => logError('admin/orders PATCH', err, {
     severity: 'warning',
     details: { orderId: id, note: 'Order status changed but the customer notification failed.' },
   });
 
   if (firstShip) {
-    fireNotifications('order_shipped', {
+    await fireNotifications('order_shipped', {
       order_id: id,
       customer_name: existing.customer_name,
       customer_email: existing.customer_email,
@@ -150,8 +152,9 @@ export async function PATCH(req: NextRequest) {
   if (firstDeliver) {
     const deliveredAtStr = new Date(patch.delivered_at as string).toLocaleString('en-IN', {
       day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      timeZone: 'Asia/Kolkata',
     });
-    fireNotifications('order_delivered', {
+    await fireNotifications('order_delivered', {
       order_id: id,
       customer_name: existing.customer_name,
       customer_email: existing.customer_email,
@@ -166,8 +169,9 @@ export async function PATCH(req: NextRequest) {
   if (firstReturn) {
     const returnedAtStr = new Date(patch.returned_at as string).toLocaleString('en-IN', {
       day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      timeZone: 'Asia/Kolkata',
     });
-    fireNotifications('order_returned', {
+    await fireNotifications('order_returned', {
       order_id: id,
       customer_name: existing.customer_name,
       customer_email: existing.customer_email,
