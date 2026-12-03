@@ -101,6 +101,10 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 - [ ] **Critical-error alerts** — `feature/critical-error-alerts`. New trigger `critical_error` (`lib/critical-alert.ts`, max 5 alerts an hour) so a paid-but-not-saved order alerts the admin. `critical-error-alert-migration.sql` seeds a rule that is **off with no recipients**; it has been run on the live database. Switch the rule on and add recipients in Admin → Notifications.
 - [ ] **Book sample pages ("Look inside")** — `feature/book-sample-pages`. Up to 8 page images per book, uploaded in Admin → Catalog, shown as thumbnails and a full-screen viewer (`components/SamplePages.tsx`). `book-sample-pages.sql` has been run on the live database.
 
+### Order-cancelled message (branch `feature/order-cancelled-notification`, stacked on `fix/await-status-notifications`)
+- [ ] Found in Test D (2026-12-01): cancelling an order told the customer nothing. Added the `order_cancelled` trigger, a customer rule (email + WhatsApp, wording mentions the 5-7 working day refund), and a confirmation prompt in the admin Orders list that reminds the admin to refund by hand in Razorpay. **Run `order-cancelled-migration.sql` in the Supabase SQL editor**, read the wording in Admin -> Notifications and switch the rule on when happy; it is seeded off. The code works before the SQL is run (it just finds no rule).
+- Decided 2026-11-05: no refund button and no stock restore on cancel; refunds stay manual in the Razorpay dashboard (see CLAUDE.md, Admin panel -> Orders).
+
 ### Found on 2026-10-26 while testing Razorpay
 - [ ] **Customer confirmation email is rejected by Resend** — until a domain is verified it only sends to the owner address (`sangitshreeprakashan@gmail.com`), so no outside customer gets an email. Order WhatsApp to the admin number did send. Test emails with the owner address as the customer email until the domain is verified.
 - [ ] **Local testing writes to the live `error_logs`.** The preview server posted "hideName is not defined" to the real table; resolve those on Admin → System. Do not point local tests at the live database when avoidable.
