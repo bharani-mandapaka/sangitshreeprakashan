@@ -106,6 +106,7 @@ ADMIN_PASSWORD                 # required — admin panel login, checked server-
 ADMIN_SESSION_SECRET           # required — signs the admin session cookie
 RESEND_FROM_EMAIL              # optional — sender address on a Resend-verified domain; defaults to orders@sangitshreeprakashan.com
 CRON_SECRET                    # optional — Bearer token for the digest cron routes
+BACKUP_EMAIL_TO                # optional — where the weekly backup email goes; defaults to the shop address (CONTACT.email1)
 WHATSAPP_PHONE_NUMBER_ID       # optional — unset means WhatsApp sends are skipped
 WHATSAPP_TOKEN                 # optional
 WHATSAPP_OTP_TEMPLATE_NAME     # optional — must match the approved Authentication template (see .env.example)
@@ -340,13 +341,13 @@ all been run on the live database (checked 2026-10-24). Each is also folded into
 - `POST /api/notifications/test` — sends a test notification for a given rule; admin-cookie gated
 - `GET /api/admin/analytics?days=7|30` — visitor numbers for the dashboard; service-role, admin-cookie gated
 - `GET/PATCH/DELETE /api/admin/errors` — the Admin → System error list (`?summary=1` gives just the sidebar counts); service-role, admin-cookie gated
-- `GET /api/admin/backup` — the backup JSON download; service-role, admin-cookie gated, `no-store`
+- `GET /api/admin/backup` — the backup JSON download (built by `lib/backup.ts`, which the weekly email also uses); service-role, admin-cookie gated, `no-store`
 - `POST /api/client-error` — public; crash reports from `app/error.tsx`/`app/global-error.tsx`, short fields only
 - `POST /api/track` — public; anonymous analytics events, always answers 204
 - `GET /api/books/availability?ids=a,b` — public, read-only; current stock for the books in a cart (max 50 ids)
 - `GET /api/pincode?code=` — public; looks a PIN up in the bundled directory
 - `GET /api/cron/daily-digest` — daily digest job; reports the whole previous day in India time (00:00 → 00:00 IST) (PR #31)
-- `GET /api/cron/weekly-digest` — weekly digest job
+- `GET /api/cron/weekly-digest` — weekly digest job. It **also emails the owner the weekly backup** (`lib/backup-email.ts`: a gzip of the data tables as `ssp-backup-<date>.json.gz`, plus row counts and how full the free Supabase plan is, with a "[Needs attention]" subject at 80% of the 500 MB database or 1 GB storage). To `BACKUP_EMAIL_TO` or the shop address; failures are logged as critical. Rides on this job because the free Vercel plan allows very few cron jobs (there are two: daily and weekly digest), so do not add a third. `usage-stats.sql` (run once) lets it read the real database size
 
 ## Book catalog
 Live data lives in the Supabase `books` table (36 seeded books across 7 categories), read via

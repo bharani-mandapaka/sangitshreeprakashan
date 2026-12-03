@@ -2,6 +2,7 @@
 //
 //   node scripts/restore-backup.mjs <backup.json>            preview only (changes nothing)
 //   node scripts/restore-backup.mjs <backup.json> --apply    write the rows back
+//   (<backup.json> may also be the .json.gz file attached to the weekly backup email)
 //
 // It only ADDS or OVERWRITES rows by id (an "upsert"); it never deletes anything, so rows
 // created after the backup was taken are left alone. Reads NEXT_PUBLIC_SUPABASE_URL and
@@ -9,6 +10,7 @@
 // See BACKUP-AND-RESTORE.md.
 
 import { readFileSync, existsSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { createClient } from '@supabase/supabase-js';
 
 const [file, flag] = process.argv.slice(2);
@@ -33,7 +35,9 @@ if (!url || !key) {
   process.exit(1);
 }
 
-const backup = JSON.parse(readFileSync(file, 'utf8'));
+// The weekly email attaches a gzip-compressed file (.json.gz); the admin download is plain .json.
+const raw = readFileSync(file);
+const backup = JSON.parse((file.endsWith('.gz') ? gunzipSync(raw) : raw).toString('utf8'));
 if (backup.app !== 'sangit-shree-prakashan' || typeof backup.tables !== 'object') {
   console.error('This does not look like a Sangit Shree Prakashan backup file.');
   process.exit(1);
