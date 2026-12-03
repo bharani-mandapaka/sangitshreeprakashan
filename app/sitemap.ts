@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
 import { getAllBooks } from '@/lib/books-data';
+import { SITE_URL } from '@/lib/site';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://sangit-shree-prakashan.vercel.app';
+  const baseUrl = SITE_URL;
   const books = await getAllBooks();
 
   const bookUrls = books.map((book) => ({

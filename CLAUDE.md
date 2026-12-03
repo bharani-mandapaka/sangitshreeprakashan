@@ -113,7 +113,10 @@ WHATSAPP_OTP_TEMPLATE_LANG     # optional
 WHATSAPP_OTP_TEMPLATE_HAS_BUTTON # optional
 RAZORPAY_KEY_ID                # required — also returned to the browser (public by design)
 RAZORPAY_KEY_SECRET            # required — server-only, signs/verifies payments
+NEXT_PUBLIC_SITE_URL           # optional — the site's public address (no trailing slash); defaults to https://sangit-shree-prakashan.vercel.app. Set to https://sangitshreeprakashan.com in Production at the domain switch, then redeploy (inlined at build time)
 ```
+
+**Site address and SEO tags:** `lib/site.ts` holds `SITE_URL` (and `pageAddress()`, which gives each public page its canonical link and `og:url`). `app/robots.ts` (robots.txt: public pages crawlable; `/admin`, `/api/`, `/checkout`, `/profile`, `/login`, `/signup`, `/orders` kept out), `app/sitemap.ts`, the layout's `metadataBase` and each book's structured data all read it. A page that sets its own `openGraph` replaces the layout's whole set, so use `pageAddress()` for the full set. The six admin links inside the default notification templates (`lib/notifications-store.ts`) still use the Vercel address.
 
 `NEXT_PUBLIC_*` variables are inlined at build time — enable them for Production, Preview **and**
 Development in Vercel, or PR preview deploys build without them.

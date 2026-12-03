@@ -8,11 +8,15 @@ import {
   BookMarked, Microscope, Target, Eye,
 } from 'lucide-react';
 import TimelineScroll from '@/components/TimelineScroll';
+import { pageAddress } from '@/lib/site';
+
+const aboutDescription =
+  'Sangit Shree Prakashan - publisher of Hindustani Classical Music books, founded by Sangeet Natak Akademi Award winner Pt. Satish Chandra Srivastava, student of Sitar maestro Pt. Ravi Shankar.';
 
 export const metadata: Metadata = {
   title: 'About Us',
-  description:
-    'Sangit Shree Prakashan - publisher of Hindustani Classical Music books, founded by Sangeet Natak Akademi Award winner Pt. Satish Chandra Srivastava, student of Sitar maestro Pt. Ravi Shankar.',
+  description: aboutDescription,
+  ...pageAddress('/about', 'About Us | Sangit Shree Prakashan', aboutDescription),
 };
 
 const awards = [
