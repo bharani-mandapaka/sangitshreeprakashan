@@ -225,7 +225,7 @@ export async function POST(req: NextRequest) {
 
   // ── 7. Fire the order-placed notification ───────────────────────────────────
   const dateStr = new Date(createdAt).toLocaleDateString('en-IN', {
-    day: 'numeric', month: 'long', year: 'numeric',
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata',
   });
   const itemsListPlain = items
     .map((i: { bookId: string; titleEnglish: string; qty: number }) =>
@@ -233,7 +233,7 @@ export async function POST(req: NextRequest) {
     )
     .join('\n');
   const expectedDeliveryStr = expectedDeliveryDate.toLocaleDateString('en-IN', {
-    day: 'numeric', month: 'long', year: 'numeric',
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata',
   });
 
   const notifVars: Record<string, string> = {

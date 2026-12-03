@@ -152,6 +152,7 @@ export async function PATCH(req: NextRequest) {
   if (firstDeliver) {
     const deliveredAtStr = new Date(patch.delivered_at as string).toLocaleString('en-IN', {
       day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      timeZone: 'Asia/Kolkata',
     });
     await fireNotifications('order_delivered', {
       order_id: id,
@@ -168,6 +169,7 @@ export async function PATCH(req: NextRequest) {
   if (firstReturn) {
     const returnedAtStr = new Date(patch.returned_at as string).toLocaleString('en-IN', {
       day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      timeZone: 'Asia/Kolkata',
     });
     await fireNotifications('order_returned', {
       order_id: id,
