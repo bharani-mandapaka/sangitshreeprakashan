@@ -233,7 +233,7 @@ values (
   'both',
   array['{{customer_email}}'],
   'Your Order is Confirmed — {{order_id}} | Sangit Shree Prakashan',
-  E'Dear {{customer_name}},\n\nThank you for choosing Sangit Shree Prakashan. We are delighted to confirm that your order has been received and is being prepared with care.\n\nOrder ID    : {{order_id}}\nPlaced on   : {{order_date}}\n\nYour Order\n----------\n{{items_list}}\n\nOrder Total : {{order_total}}\n\nDelivering To\n-------------\n{{shipping_address}}\n\nWe expect your order to reach you by {{expected_delivery_date}}. You will hear from us again as soon as it ships.\n\nThank you for supporting the tradition of classical Indian music.\n\nWarm regards,\nSangit Shree Prakashan',
+  E'Dear {{customer_name}},\n\nThank you for choosing Sangit Shree Prakashan. We are delighted to confirm that your order has been received and is being prepared with care.\n\nOrder ID    : {{order_id}}\nPlaced on   : {{order_date}}\n\nYour Order\n----------\n{{items_list}}\n\nOrder Total : {{order_total}}\n\nDelivering To\n-------------\n{{shipping_address}}\n\nWe expect your order to reach you {{expected_delivery_date}}. You will hear from us again as soon as it ships.\n\nThank you for supporting the tradition of classical Indian music.\n\nWarm regards,\nSangit Shree Prakashan',
   array['{{customer_phone}}'],
   E'*Thank you for your order!* 🙏\nSangit Shree Prakashan\n\n*Order ID:* {{order_id}}\n*Total:* {{order_total}}\n\n*Your Order:*\n{{items_list}}\n\nExpected delivery: *{{expected_delivery_date}}*\n\nWe''ll let you know as soon as it ships.',
   true,

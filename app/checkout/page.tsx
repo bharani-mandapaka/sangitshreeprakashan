@@ -448,7 +448,7 @@ export default function CheckoutPage() {
             </div>
             <p className="text-cream/50 text-sm mb-6">
               A confirmation has been sent to <span className="text-gold">{form.email || 'your email'}</span>.<br />
-              Your books will be dispatched within 2–4 business days.
+              Your books will be dispatched within 2 days, then delivered in 3–7 days.
             </p>
             <div className="flex flex-col gap-3">
               <Link
