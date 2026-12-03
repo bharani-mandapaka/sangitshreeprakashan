@@ -112,6 +112,10 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 - Lesson: the Tailwind colour settings only reload after restarting the dev server with `.next` cleared; a stale server previews the old colours.
 - Still to check before committing: phone view, cart drawer, checkout, About, admin and invoice with the new colours.
 
+### SEO and the site address (branch `chore/robots-and-site-url`)
+- [x] `robots.txt` added (it returned 404), and the site address now lives in one place (`lib/site.ts`, setting `NEXT_PUBLIC_SITE_URL`). Every public page (home, About, Contact, All Books, each of the 36 book pages, Privacy, Terms, Shipping) has a canonical link and `og:url`; checked on the built HTML of all 43 pages with the default address and with `https://sangitshreeprakashan.com`.
+- [ ] **At the domain switch:** set `NEXT_PUBLIC_SITE_URL=https://sangitshreeprakashan.com` in Vercel Production and redeploy, then add the domain in Google Search Console and submit the sitemap. The six admin links in the default notification templates still use the Vercel address (they keep working).
+
 ## Remaining work (as of 2026-10-24)
 
 > Consolidated list, grouped by who can move each item. Details live in the sections below.

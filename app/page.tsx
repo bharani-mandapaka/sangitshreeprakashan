@@ -8,6 +8,7 @@ import { categoryMeta, type BookCategory } from '@/lib/books';
 import { getFeaturedBooks } from '@/lib/books-data';
 import { categoryColors } from '@/components/BookCover';
 import { WHATSAPP_URL } from '@/lib/utils';
+import { pageAddress } from '@/lib/site';
 
 const primaryCategories: BookCategory[] = ['instrumental', 'vocal', 'raag-theory', 'kathak'];
 
@@ -33,11 +34,11 @@ export const metadata = {
   title: 'Sangit Shree Prakashan | Hindustani Classical Music Books',
   description:
     'Browse 30+ Hindustani Classical Music books — Swar Vadan, Bhatkhande Notation, Raag Theory, Kathak, CBSE Music. Publisher based in Kanpur, UP, India.',
-  openGraph: {
-    title: 'Sangit Shree Prakashan | Hindustani Classical Music Books',
-    description: 'Browse 30+ Hindustani Classical Music books published in Kanpur, India.',
-    type: 'website',
-  },
+  ...pageAddress(
+    '/',
+    'Sangit Shree Prakashan | Hindustani Classical Music Books',
+    'Browse 30+ Hindustani Classical Music books published in Kanpur, India.',
+  ),
 };
 
 // Built once and re-checked hourly (the admin API revalidates it on every book edit).
