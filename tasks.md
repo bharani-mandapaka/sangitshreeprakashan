@@ -109,6 +109,7 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 ### Staying on the free plans (decided 2026-12-03) and the weekly backup (branch `feature/weekly-backup-email`)
 - Decision: the owner will not pay for Vercel Pro or Supabase Pro. Risks accepted: Vercel's Terms (section 4) limit Hobby to personal or non-commercial use and let Vercel remove a Hobby deployment without notice; Supabase Free pauses a project after a week of inactivity and has no automatic backups (500 MB database, 1 GB storage).
 - [x] Weekly backup email built: every Monday the weekly digest job emails a gzip of the data tables plus a how-full-are-the-free-plans note (`lib/backup.ts`, `lib/backup-email.ts`); `scripts/restore-backup.mjs` reads the `.json.gz`. Tested against stand-in services (31 checks: normal week, near-full warnings, email refused, database unreadable, wrong secret, admin download, restore script).
+- [ ] **Before merge (blocker from review):** set `CRON_SECRET` in Vercel Production (any long random string). It was never set, so the cron routes were open to anyone; they now refuse to run in production without it (`lib/cron-auth.ts`), which would also stop the daily and weekly digests until it is set.
 - [ ] After merge: run `usage-stats.sql` once in Supabase (optional; shows the real database size), and check the first Monday's email arrives.
 - [ ] Still to do for the free setup: a written fallback plan (where to move if Vercel objects), and confirm the daily digest job keeps the Supabase project active.
 

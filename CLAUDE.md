@@ -105,7 +105,7 @@ PHONE_AUTH_SECRET              # required — HMAC key deriving each phone accou
 ADMIN_PASSWORD                 # required — admin panel login, checked server-side only
 ADMIN_SESSION_SECRET           # required — signs the admin session cookie
 RESEND_FROM_EMAIL              # optional — sender address on a Resend-verified domain; defaults to orders@sangitshreeprakashan.com
-CRON_SECRET                    # optional — Bearer token for the digest cron routes
+CRON_SECRET                    # required in Production — Bearer token for the digest cron routes; without it they refuse to run in production (lib/cron-auth.ts). Vercel Cron sends it automatically
 BACKUP_EMAIL_TO                # optional — where the weekly backup email goes; defaults to the shop address (CONTACT.email1)
 WHATSAPP_PHONE_NUMBER_ID       # optional — unset means WhatsApp sends are skipped
 WHATSAPP_TOKEN                 # optional

@@ -14,7 +14,9 @@ import { CONTACT } from '@/lib/utils';
 // back to the caller. The file holds customers' names, phones and addresses, so it goes only to
 // BACKUP_EMAIL_TO (default: the shop's own address).
 
-const MAX_ATTACHMENT_BYTES = 35 * 1024 * 1024; // Resend allows 40 MB per email
+// Resend allows 40 MB per email, counted after the attachment is encoded (base64 adds about a third),
+// so the largest file that fits is about 30 MB; stay safely under it.
+const MAX_ATTACHMENT_BYTES = 28 * 1024 * 1024;
 const MANY_ROWS = 100_000;
 
 export interface BackupEmailResult {
@@ -46,7 +48,7 @@ export async function sendWeeklyBackupEmail(): Promise<BackupEmailResult> {
     const warnings: string[] = [];
     const notes: string[] = [];
     const attach = gz.length <= MAX_ATTACHMENT_BYTES;
-    if (!attach) warnings.push(`The backup is ${mb(gz.length)} compressed, too big to attach (limit about 35 MB). Download it from Admin → System instead.`);
+    if (!attach) warnings.push(`The backup is ${mb(gz.length)} compressed, too big to attach (limit about 28 MB). Download it from Admin → System instead.`);
 
     if (usage.dbBytes == null) {
       notes.push('The database size is not measured yet. Run usage-stats.sql in the Supabase SQL editor to see it here.');
