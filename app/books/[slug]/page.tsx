@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getAllBooks, getBookBySlug, getBooksByCategory } from '@/lib/books-data';
 import BookDetailClient from '@/components/BookDetailClient';
+import { SITE_URL, pageAddress } from '@/lib/site';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -26,11 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: book.titleEnglish,
     description: book.description.slice(0, 160),
-    openGraph: {
-      title: `${book.titleEnglish} | Sangit Shree Prakashan`,
-      description: book.description.slice(0, 160),
-      type: 'website',
-    },
+    ...pageAddress(
+      `/books/${book.slug}`,
+      `${book.titleEnglish} | Sangit Shree Prakashan`,
+      book.description.slice(0, 160),
+    ),
   };
 }
 
@@ -49,7 +50,7 @@ export default async function BookDetailPage({ params }: Props) {
 
   // Structured data so search engines can show the book properly (price, availability, ISBN, pages).
   // Only fields that are filled in are included. `<` is escaped so the text can never close the script tag.
-  const site = 'https://sangit-shree-prakashan.vercel.app';
+  const site = SITE_URL;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Book',

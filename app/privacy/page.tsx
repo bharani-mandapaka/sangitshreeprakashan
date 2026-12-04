@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import LegalPage from '@/components/LegalPage';
 import { CONTACT } from '@/lib/utils';
+import { pageAddress } from '@/lib/site';
+
+const pageDescription =
+  'How Sangit Shree Prakashan collects, uses and protects your personal information when you browse and order from our website.';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description:
-    'How Sangit Shree Prakashan collects, uses and protects your personal information when you browse and order from our website.',
+  description: pageDescription,
+  ...pageAddress('/privacy', 'Privacy Policy | Sangit Shree Prakashan', pageDescription),
 };
 
 export default function PrivacyPage() {

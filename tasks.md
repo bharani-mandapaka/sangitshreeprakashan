@@ -107,6 +107,10 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 - [ ] **Critical-error alerts** — `feature/critical-error-alerts`. New trigger `critical_error` (`lib/critical-alert.ts`, max 5 alerts an hour) so a paid-but-not-saved order alerts the admin. `critical-error-alert-migration.sql` seeds a rule that is **off with no recipients**; it has been run on the live database. Switch the rule on and add recipients in Admin → Notifications.
 - [ ] **Book sample pages ("Look inside")** — `feature/book-sample-pages`. Up to 8 page images per book, uploaded in Admin → Catalog, shown as thumbnails and a full-screen viewer (`components/SamplePages.tsx`). `book-sample-pages.sql` has been run on the live database.
 
+### Order-cancelled message (branch `feature/order-cancelled-notification`, stacked on `fix/await-status-notifications`)
+- [ ] Found in Test D (2026-12-01): cancelling an order told the customer nothing. Added the `order_cancelled` trigger, a customer rule (email + WhatsApp, wording mentions the 5-7 working day refund), and a confirmation prompt in the admin Orders list that reminds the admin to refund by hand in Razorpay. **Run `order-cancelled-migration.sql` in the Supabase SQL editor**, read the wording in Admin -> Notifications and switch the rule on when happy; it is seeded off. The code works before the SQL is run (it just finds no rule).
+- Decided 2026-11-05: no refund button and no stock restore on cancel; refunds stay manual in the Razorpay dashboard (see CLAUDE.md, Admin panel -> Orders).
+
 ### Found on 2026-10-26 while testing Razorpay
 - [ ] **Customer confirmation email is rejected by Resend** — until a domain is verified it only sends to the owner address (`sangitshreeprakashan@gmail.com`), so no outside customer gets an email. Order WhatsApp to the admin number did send. Test emails with the owner address as the customer email until the domain is verified.
 - [ ] **Local testing writes to the live `error_logs`.** The preview server posted "hideName is not defined" to the real table; resolve those on Admin → System. Do not point local tests at the live database when avoidable.
@@ -117,6 +121,10 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 - Theme: kept Royal Crimson & Gold, with a deeper, shaded maroon and a soft crimson glow behind every page (lighter in the middle, darker at the sides) instead of near-black. Other themes were previewed (Midnight Indigo, Sandalwood & Peacock) and rejected; the preview sheets live in `design-options/` outside the repo.
 - Lesson: the Tailwind colour settings only reload after restarting the dev server with `.next` cleared; a stale server previews the old colours.
 - Still to check before committing: phone view, cart drawer, checkout, About, admin and invoice with the new colours.
+
+### SEO and the site address (branch `chore/robots-and-site-url`)
+- [x] `robots.txt` added (it returned 404), and the site address now lives in one place (`lib/site.ts`, setting `NEXT_PUBLIC_SITE_URL`). Every public page (home, About, Contact, All Books, each of the 36 book pages, Privacy, Terms, Shipping) has a canonical link and `og:url`; checked on the built HTML of all 43 pages with the default address and with `https://sangitshreeprakashan.com`.
+- [ ] **At the domain switch:** set `NEXT_PUBLIC_SITE_URL=https://sangitshreeprakashan.com` in Vercel Production and redeploy, then add the domain in Google Search Console and submit the sitemap. The six admin links in the default notification templates still use the Vercel address (they keep working).
 
 ## Remaining work (as of 2026-10-24)
 

@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import LegalPage from '@/components/LegalPage';
 import { CONTACT } from '@/lib/utils';
+import { pageAddress } from '@/lib/site';
+
+const pageDescription =
+  'Delivery time and charges, how to cancel an order, and our policy on damaged or wrong books at Sangit Shree Prakashan.';
 
 export const metadata: Metadata = {
   title: 'Shipping, Cancellation & Returns',
-  description:
-    'Delivery time and charges, how to cancel an order, and our policy on damaged or wrong books at Sangit Shree Prakashan.',
+  description: pageDescription,
+  ...pageAddress('/shipping-returns', 'Shipping, Cancellation & Returns | Sangit Shree Prakashan', pageDescription),
 };
 
 export default function ShippingReturnsPage() {

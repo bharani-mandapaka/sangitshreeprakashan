@@ -101,7 +101,10 @@ export default function CheckoutPage() {
 
   const [step,      setStep]      = useState<CheckoutStep>('details');
   const [orderId,   setOrderId]   = useState('');
-  const [paying,       setPaying]       = useState(false);
+  // What was actually paid, kept for the confirmation screen: the cart (and so `total`) is emptied
+  // the moment the payment is confirmed, which used to make "Amount Paid" read ₹0.
+  const [paidTotal, setPaidTotal] = useState(0);
+  const [paying,      setPaying]       = useState(false);
   const [paymentError, setPaymentError] = useState('');
 
   // Shipping form — pre-filled from the account when signed in, still editable
@@ -373,6 +376,7 @@ export default function CheckoutPage() {
             paymentMethod: 'razorpay',
             status: 'confirmed',
           });
+          setPaidTotal(subtotal() + shipping);
           clearCart();
           setPaying(false);
           setStep('success');
@@ -439,7 +443,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-cream/50">Amount Paid</span>
-                <span className="font-cinzel text-cream font-semibold">{formatPrice(total)}</span>
+                <span className="font-cinzel text-cream font-semibold">{formatPrice(paidTotal)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-cream/50">Status</span>
