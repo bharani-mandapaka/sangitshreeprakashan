@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refuseUnlessCron } from '@/lib/cron-auth';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { fireNotifications } from '@/lib/notifications-sender';
 import { logError, countOpenErrors } from '@/lib/error-log';
@@ -6,10 +7,9 @@ import { getAnalyticsSummary, prettySlug } from '@/lib/analytics-server';
 
 export async function GET(req: NextRequest) {
   // Verify cron secret (Vercel sets Authorization: Bearer <CRON_SECRET>)
-  const auth = req.headers.get('authorization');
-  if (process.env.CRON_SECRET && auth !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  // Requires CRON_SECRET in production (see lib/cron-auth.ts).
+  const refused = refuseUnlessCron(req);
+  if (refused) return refused;
 
   // Service-role client: `orders` RLS only lets a signed-in customer see their
   // own rows, so the anon key would always return zero orders here.

@@ -1,14 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refuseUnlessCron } from '@/lib/cron-auth';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { fireNotifications } from '@/lib/notifications-sender';
 import { logError, countOpenErrors } from '@/lib/error-log';
 import { getAnalyticsSummary, prettySlug } from '@/lib/analytics-server';
+import { sendWeeklyBackupEmail } from '@/lib/backup-email';
 
 export async function GET(req: NextRequest) {
-  const auth = req.headers.get('authorization');
-  if (process.env.CRON_SECRET && auth !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  // Requires CRON_SECRET in production (see lib/cron-auth.ts).
+  const refused = refuseUnlessCron(req);
+  if (refused) return refused;
+
+  // The free Supabase plan makes no backups, so this weekly job also emails the owner a copy of the
+  // shop's data (and a note on how full the free plans are). It runs first and never throws, so a
+  // problem with the digest below can't stop it, and vice versa. The free Vercel plan allows very few
+  // scheduled jobs, so this rides on the existing weekly one instead of adding another.
+  const backup = await sendWeeklyBackupEmail();
 
   // Service-role client: `orders` RLS only lets a signed-in customer see their
   // own rows, so the anon key would always return zero orders here.
@@ -28,7 +35,7 @@ export async function GET(req: NextRequest) {
   // Don't send a digest claiming "0 orders" when the query actually failed.
   if (error) {
     await logError('cron/weekly-digest', `Orders query failed: ${error.message}`);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: error.message, backup }, { status: 500 });
   }
 
   const ordersCount = orders?.length ?? 0;
@@ -51,5 +58,5 @@ export async function GET(req: NextRequest) {
 
   const result = await fireNotifications('weekly_digest', vars);
   console.log('[cron/weekly-digest]', result);
-  return NextResponse.json({ ok: true, ...result });
+  return NextResponse.json({ ok: true, ...result, backup });
 }
