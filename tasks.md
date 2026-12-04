@@ -97,6 +97,12 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 
 ## Since 2026-10-24
 
+### Delivery wording and returned orders (branch `chore/delivery-text-and-returned-revenue`, stacked on `fix/await-status-notifications`)
+- Decided 2026-12-03 by the owner: dispatch within **2 days**, delivery **3-7 days** (depends on the city), shipping **free**; a returned-and-refunded order does **not** count as revenue but its data stays (status Returned, shown on the dashboard and Orders header); a replacement keeps the order as Delivered so it counts.
+- [x] Wording changed on the checkout confirmation screen, the Shipping page and the order-placed email; revenue excludes returned orders (admin dashboard, Orders header, daily and weekly digests).
+- [ ] After merge: run `delivery-wording-migration.sql` once in Supabase (fixes the sentence "reach you by ..." in the live order-placed email).
+- [ ] Owner still to confirm the real dispatch time ("2 days" is what they said is the maximum).
+
 ### Built, PR open, not merged yet
 - [ ] **Critical-error alerts** — `feature/critical-error-alerts`. New trigger `critical_error` (`lib/critical-alert.ts`, max 5 alerts an hour) so a paid-but-not-saved order alerts the admin. `critical-error-alert-migration.sql` seeds a rule that is **off with no recipients**; it has been run on the live database. Switch the rule on and add recipients in Admin → Notifications.
 - [ ] **Book sample pages ("Look inside")** — `feature/book-sample-pages`. Up to 8 page images per book, uploaded in Admin → Catalog, shown as thumbnails and a full-screen viewer (`components/SamplePages.tsx`). `book-sample-pages.sql` has been run on the live database.

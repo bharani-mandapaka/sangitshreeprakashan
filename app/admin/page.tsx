@@ -57,10 +57,16 @@ export default function AdminDashboard() {
     load();
   }, []);
 
+  // Cancelled orders never kept the money, and a returned order has been refunded, so neither counts.
+  // (A replaced order stays "delivered", so it still counts.) Returned orders are shown on their own below.
   const totalRevenue = useMemo(
-    () => orders.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.subtotal, 0),
+    () => orders.filter((o) => o.status !== 'cancelled' && o.status !== 'returned').reduce((s, o) => s + o.subtotal, 0),
     [orders],
   );
+  const returned = useMemo(() => {
+    const rows = orders.filter((o) => o.status === 'returned');
+    return { count: rows.length, value: rows.reduce((s, o) => s + o.subtotal, 0) };
+  }, [orders]);
 
   const recentOrders = orders.slice(0, 5);
 
@@ -240,6 +246,13 @@ export default function AdminDashboard() {
             <p className="text-cream/40 text-xs font-cinzel">Total Revenue</p>
             <p className="font-cinzel text-gold font-bold text-xl mt-1">
               {loading ? '—' : formatPrice(totalRevenue)}
+            </p>
+            <p className="text-cream/35 text-[11px] mt-2 leading-relaxed">
+              {loading
+                ? ''
+                : returned.count > 0
+                  ? `Not counted: ${returned.count} returned & refunded (${formatPrice(returned.value)}). A replaced order stays Delivered and is counted.`
+                  : 'Returned & refunded orders are kept out of this total (none yet). A replaced order stays Delivered and is counted.'}
             </p>
           </div>
         </div>

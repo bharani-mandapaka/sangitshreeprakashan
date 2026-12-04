@@ -429,10 +429,15 @@ export default function OrdersPage() {
     window.open(`/admin/orders/print-batch?ids=${encodeURIComponent(ids)}`, '_blank', 'noopener,noreferrer');
   };
 
+  // Cancelled and returned (refunded) orders are not revenue; a replaced order stays "delivered" and counts.
   const totalRevenue = useMemo(
-    () => filtered.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.subtotal, 0),
+    () => filtered.filter((o) => o.status !== 'cancelled' && o.status !== 'returned').reduce((s, o) => s + o.subtotal, 0),
     [filtered],
   );
+  const returnedSummary = useMemo(() => {
+    const rows = filtered.filter((o) => o.status === 'returned');
+    return { count: rows.length, value: rows.reduce((s, o) => s + o.subtotal, 0) };
+  }, [filtered]);
 
   // CSV export
   const handleExport = () => {
@@ -506,7 +511,13 @@ export default function OrdersPage() {
         <div>
           <h1 className="font-cinzel text-2xl font-bold text-cream">Orders</h1>
           <p className="text-cream/40 text-sm mt-1">
-            {loading ? 'Loading…' : `${filtered.length} orders · ${formatPrice(totalRevenue)} revenue`}
+            {loading
+              ? 'Loading…'
+              : `${filtered.length} orders · ${formatPrice(totalRevenue)} revenue${
+                  returnedSummary.count > 0
+                    ? ` · ${returnedSummary.count} returned & refunded (${formatPrice(returnedSummary.value)}, not counted)`
+                    : ''
+                }`}
           </p>
         </div>
         <div className="flex gap-2">

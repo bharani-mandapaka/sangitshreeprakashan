@@ -26,9 +26,9 @@ export default function ShippingReturnsPage() {
                 <strong className="text-cream/80">Shipping is free</strong> on all orders within India.
               </p>
               <p>
-                Orders usually reach you in about <strong className="text-cream/80">7 days</strong> from the day you
-                order. This is an estimate, not a guarantee. Courier delays, public holidays and remote locations can
-                add time.
+                We dispatch your order within <strong className="text-cream/80">2 days</strong>. After that it usually
+                reaches you in <strong className="text-cream/80">3–7 days</strong>, depending on your city. This is an
+                estimate, not a guarantee. Courier delays, public holidays and remote locations can add time.
               </p>
               <p>
                 When your order ships, we send you the courier name and tracking ID by WhatsApp and email. Please make
