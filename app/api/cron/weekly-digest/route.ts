@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
     .select('subtotal, status')
     .gte('created_at', weekStart.toISOString())
     .neq('status', 'cancelled')
-    .neq('status', 'returned'); // refunded, so not part of the day's sales
+    .neq('status', 'returned'); // refunded, so not part of the week's sales
 
   // Don't send a digest claiming "0 orders" when the query actually failed.
   if (error) {
