@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Cinzel, Inter, Noto_Serif_Devanagari } from 'next/font/google';
 import './globals.css';
 import SiteShell from '@/components/SiteShell';
+import { SITE_URL } from '@/lib/site';
 
 const cinzel = Cinzel({
   subsets: ['latin'],
@@ -40,13 +41,13 @@ export const metadata: Metadata = {
     'music publisher India',
     'sangit prakashan',
   ],
-metadataBase: new URL('https://sangit-shree-prakashan.vercel.app'),
+metadataBase: new URL(SITE_URL),
   openGraph: {
     title: 'Sangit Shree Prakashan',
     description: 'Publisher of Hindustani Classical Music Books, Kanpur, India',
     type: 'website',
     locale: 'en_IN',
-    url: 'https://sangit-shree-prakashan.vercel.app',
+    url: SITE_URL,
     siteName: 'Sangit Shree Prakashan',
   },
   twitter: {

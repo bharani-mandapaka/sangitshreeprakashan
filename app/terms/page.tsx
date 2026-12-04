@@ -2,11 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage from '@/components/LegalPage';
 import { CONTACT } from '@/lib/utils';
+import { pageAddress } from '@/lib/site';
+
+const pageDescription =
+  'The terms that apply when you browse and order books from Sangit Shree Prakashan, Kanpur.';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
-  description:
-    'The terms that apply when you browse and order books from Sangit Shree Prakashan, Kanpur.',
+  description: pageDescription,
+  ...pageAddress('/terms', 'Terms & Conditions | Sangit Shree Prakashan', pageDescription),
 };
 
 export default function TermsPage() {

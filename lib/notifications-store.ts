@@ -6,9 +6,11 @@ export type NotificationTrigger =
   | 'order_shipped'
   | 'order_delivered'
   | 'order_returned'
+  | 'order_cancelled'
   | 'daily_digest'
   | 'weekly_digest'
-  | 'cart_abandoned';
+  | 'cart_abandoned'
+  | 'critical_error';
 
 export type NotificationChannel = 'email' | 'whatsapp' | 'both';
 
@@ -100,6 +102,24 @@ Delivered At    : {{delivered_at}}
 Regards,
 Sangit Shree Prakashan`,
   },
+  order_cancelled: {
+    subject: 'Order Cancelled: {{order_id}}',
+    body: `Dear Admin,
+
+An order has been cancelled on Sangit Shree Prakashan.
+
+ORDER DETAILS
+-------------
+Order ID        : {{order_id}}
+Customer        : {{customer_name}}
+Total           : {{order_total}}
+Cancelled At    : {{cancelled_at}}
+
+If the customer paid online, remember to refund the payment in the Razorpay dashboard.
+
+Regards,
+Sangit Shree Prakashan`,
+  },
   order_returned: {
     subject: 'Order Returned: {{order_id}}',
     body: `Dear Admin,
@@ -171,6 +191,29 @@ Consider following up if contact info is available.
 Regards,
 Sangit Shree Prakashan`,
   },
+  critical_error: {
+    subject: 'URGENT: {{source}} problem on Sangit Shree Prakashan',
+    body: `Dear Admin,
+
+Something needs your attention on the website.
+
+WHAT HAPPENED
+-------------
+{{message}}
+
+Where : {{source}}
+When  : {{time}}
+
+DETAILS (who to help, what to check)
+------------------------------------
+{{details}}
+
+Open Admin > System to see it and mark it resolved:
+https://sangit-shree-prakashan.vercel.app/admin/system
+
+Regards,
+Sangit Shree Prakashan`,
+  },
 };
 
 // ── WhatsApp templates (uses *bold* and _italic_ markdown) ─────────────────────
@@ -206,6 +249,16 @@ View order: https://sangit-shree-prakashan.vercel.app/admin/orders`,
 *Order ID:* {{order_id}}
 *Customer:* {{customer_name}}
 *Delivered At:* {{delivered_at}}
+
+View order: https://sangit-shree-prakashan.vercel.app/admin/orders`,
+
+  order_cancelled: `*Order Cancelled* ❌
+*Order ID:* {{order_id}}
+*Customer:* {{customer_name}}
+*Total:* {{order_total}}
+*Cancelled At:* {{cancelled_at}}
+
+If they paid online, refund it in the Razorpay dashboard.
 
 View order: https://sangit-shree-prakashan.vercel.app/admin/orders`,
 
@@ -245,6 +298,16 @@ View analytics: https://sangit-shree-prakashan.vercel.app/admin`,
 *Time:* {{abandoned_at}}
 
 A visitor left without completing their purchase.`,
+
+  critical_error: `*⚠ Needs attention*
+{{message}}
+
+*Where:* {{source}}
+*When:* {{time}}
+
+{{details}}
+
+Open: https://sangit-shree-prakashan.vercel.app/admin/system`,
 };
 
 // ── NLP parser ────────────────────────────────────────────────────────────────
@@ -270,10 +333,13 @@ export function parseDescription(desc: string): {
 
   // Detect trigger
   let trigger: NotificationTrigger = 'order_placed';
-  if (lower.includes('weekly'))                             trigger = 'weekly_digest';
+  if (lower.includes('critical') || lower.includes('error') || lower.includes('problem') || lower.includes('failure'))
+                                                           trigger = 'critical_error';
+  else if (lower.includes('weekly'))                       trigger = 'weekly_digest';
   else if (lower.includes('daily'))                        trigger = 'daily_digest';
   else if (lower.includes('abandon') || (lower.includes('cart') && !lower.includes('order')))
                                                            trigger = 'cart_abandoned';
+  else if (lower.includes('cancel'))                       trigger = 'order_cancelled';
   else if (lower.includes('return'))                       trigger = 'order_returned';
   else if (lower.includes('deliver'))                      trigger = 'order_delivered';
   else if (lower.includes('ship') || lower.includes('dispatch')) trigger = 'order_shipped';
@@ -291,9 +357,11 @@ export function parseDescription(desc: string): {
     order_shipped:   'Order Shipped',
     order_delivered: 'Order Delivered',
     order_returned:  'Order Returned',
+    order_cancelled: 'Order Cancelled',
     daily_digest:    'Daily Digest',
     weekly_digest:   'Weekly Digest',
     cart_abandoned:  'Abandoned Cart',
+    critical_error:  'Critical Error',
   };
   const channelLabels: Record<NotificationChannel, string> = {
     email:     'Email',

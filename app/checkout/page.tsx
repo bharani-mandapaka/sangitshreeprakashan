@@ -103,6 +103,9 @@ export default function CheckoutPage() {
   const [orderId,   setOrderId]   = useState('');
   // Private code for this order's invoice link, handed back by /api/checkout/verify (null if unavailable).
   const [invoiceToken, setInvoiceToken] = useState<string | null>(null);
+  // What was actually paid, kept for the confirmation screen: the cart (and so `total`) is emptied
+  // the moment the payment is confirmed, which used to make "Amount Paid" read ₹0.
+  const [paidTotal, setPaidTotal] = useState(0);
   const [paying,       setPaying]       = useState(false);
   const [paymentError, setPaymentError] = useState('');
 
@@ -376,6 +379,7 @@ export default function CheckoutPage() {
             paymentMethod: 'razorpay',
             status: 'confirmed',
           });
+          setPaidTotal(subtotal() + shipping);
           clearCart();
           setPaying(false);
           setStep('success');
@@ -435,14 +439,14 @@ export default function CheckoutPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
             <h1 className="font-cinzel text-3xl font-bold text-cream mb-2">Order Confirmed!</h1>
             <p className="font-devanagari text-gold/70 text-lg mb-4">आपका ऑर्डर सफलतापूर्वक प्राप्त हुआ</p>
-            <div className="bg-[#0A0000] border border-gold/15 rounded-2xl p-6 mb-6 text-left space-y-3">
+            <div className="bg-[#130304] border border-gold/15 rounded-2xl p-6 mb-6 text-left space-y-3">
               <div className="flex justify-between text-sm">
                 <span className="text-cream/50">Order ID</span>
                 <span className="font-cinzel text-gold font-bold">{orderId}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-cream/50">Amount Paid</span>
-                <span className="font-cinzel text-cream font-semibold">{formatPrice(total)}</span>
+                <span className="font-cinzel text-cream font-semibold">{formatPrice(paidTotal)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-cream/50">Status</span>
@@ -703,7 +707,7 @@ export default function CheckoutPage() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
                 >
-                  <div className="bg-[#0A0000] border border-gold/15 rounded-2xl p-6 sm:p-8 text-center">
+                  <div className="bg-[#130304] border border-gold/15 rounded-2xl p-6 sm:p-8 text-center">
                     <div className="w-16 h-16 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-5">
                       <ShieldCheck size={28} className="text-gold" />
                     </div>
@@ -753,7 +757,7 @@ export default function CheckoutPage() {
 
           {/* Right: Order Summary */}
           <div className="lg:col-span-2">
-            <div className="bg-[#0A0000] border border-gold/10 rounded-2xl p-5 sticky top-28">
+            <div className="bg-[#130304] border border-gold/10 rounded-2xl p-5 sticky top-28">
               <h3 className="font-cinzel text-cream font-semibold text-sm uppercase tracking-widest mb-4">
                 Order Summary
               </h3>

@@ -47,8 +47,11 @@ Key Tailwind classes in use: `text-gold`, `text-cream`, `bg-dark`, `input-gold`,
 
 ## Known issues
 
+- **Razorpay is in TEST mode on Vercel** (since 2026-10-26): `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` hold `rzp_test_` keys for Production and Preview. A test payment saved an order correctly. Real money needs the live pair (Bharani's GST/PAN verification) swapped into Production at the domain cutover. The account refuses international cards, so test with Razorpay's Indian test cards or `success@razorpay` / `failure@razorpay` UPI.
+- **Customer emails only reach the owner address** until a domain is verified on Resend (checked 2026-10-26: "You can only send testing emails to your own email address"). Admin WhatsApp alerts do send.
+
 - **Resend domain not currently verified — on hold.** `sangitshreeprakashan.com` shows as unverified on Resend's side (`https://resend.com/domains`), even though earlier notes said it was verified — something changed (DNS records dropped, or a different Resend account/key now in use). Every customer email (order placed/shipped/delivered) fails silently-ish today: `fireNotifications()` catches the error and logs it, but the customer never receives anything. Needs whoever owns the domain's DNS (Bharani) to re-verify it in Resend. Complication: `sangitshreeprakashan.com` already has an existing website live on it, so this is paused pending a closer look at the domain's current DNS setup before adding records — see the Notifications section in `tasks.md`. Until then, emails can be tested by temporarily sending `from` Resend's built-in `onboarding@resend.dev` test address.
-- **`notification_rules`/`notification_logs` are still open to the anon key on the live database.** The code no longer needs that access — every read/write goes through the service-role client (`app/api/admin/notifications`, `lib/notifications-sender.ts`, `app/api/notifications/test`) and `supabase/schema.sql` no longer creates the anon policies — but the live database still has them: checked 2026-10-24, the public anon key can read both tables, including log recipients (customer emails/phone numbers). Fix: run `drop policy if exists "anon_all_notification_rules" on notification_rules; drop policy if exists "anon_all_notification_logs" on notification_logs;` in the Supabase SQL editor. Safe now that every deployment is on the new code. See Security & maintenance in `tasks.md`.
+- **`notification_rules`/`notification_logs` were locked on the live database on 2026-11-05** (the two anon policies were dropped; verified: the public key reads 0 rows and cannot write, the service-role client still works). Nothing left to do here; the drop statements stay in `supabase/schema.sql` as documentation.
 
 ---
 
@@ -110,7 +113,10 @@ WHATSAPP_OTP_TEMPLATE_LANG     # optional
 WHATSAPP_OTP_TEMPLATE_HAS_BUTTON # optional
 RAZORPAY_KEY_ID                # required — also returned to the browser (public by design)
 RAZORPAY_KEY_SECRET            # required — server-only, signs/verifies payments
+NEXT_PUBLIC_SITE_URL           # optional — the site's public address (no trailing slash); defaults to https://sangit-shree-prakashan.vercel.app. Set to https://sangitshreeprakashan.com in Production at the domain switch, then redeploy (inlined at build time)
 ```
+
+**Site address and SEO tags:** `lib/site.ts` holds `SITE_URL` (and `pageAddress()`, which gives each public page its canonical link and `og:url`). `app/robots.ts` (robots.txt: public pages crawlable; `/admin`, `/api/`, `/checkout`, `/profile`, `/login`, `/signup`, `/orders` kept out), `app/sitemap.ts`, the layout's `metadataBase` and each book's structured data all read it. A page that sets its own `openGraph` replaces the layout's whole set, so use `pageAddress()` for the full set. The six admin links inside the default notification templates (`lib/notifications-store.ts`) still use the Vercel address.
 
 `NEXT_PUBLIC_*` variables are inlined at build time — enable them for Production, Preview **and**
 Development in Vercel, or PR preview deploys build without them.
@@ -123,7 +129,7 @@ Development in Vercel, or PR preview deploys build without them.
 - Auth: `POST /api/admin/login` checks the password and sets a signed httpOnly cookie (`ssp_admin_session`, `lib/admin-auth.ts`); `POST /api/admin/logout` clears it. Every admin API route checks this cookie server-side via `isAdminRequest()`.
 - Sidebar pages: Dashboard, Orders, Catalog, Notifications, Users, System (System shows a red count of open errors)
 - **Dashboard** — real orders/revenue plus real visitor numbers (7 or 30 days) from `GET /api/admin/analytics`; see "Admin analytics" above.
-- **Orders** — statuses `pending → confirmed → shipped → delivered`, plus `cancelled`, and `returned` (only allowed from `delivered`; the API rejects it otherwise). Returned orders still count in revenue totals — only `cancelled` is excluded.
+- **Orders** — statuses `pending → confirmed → shipped → delivered`, plus `cancelled`, and `returned` (only allowed from `delivered`; the API rejects it otherwise). Returned orders still count in revenue totals — only `cancelled` is excluded. **Cancelling:** choosing Cancelled asks for confirmation first and sends the customer an "Order cancelled" message (rule `order-cancelled-customer`, trigger `order_cancelled`, **seeded switched off** by `order-cancelled-migration.sql` until an admin switches it on in Notifications); it is sent when the status moves into cancelled, so re-saving an already-cancelled order sends nothing. **Refunds are manual by the owner's decision:** cancelling never refunds and never puts copies back in stock. To refund, open the Razorpay dashboard -> Payments -> the payment -> Refund (the Test Mode toggle switches between test and live payments); money returns to the customer's original payment method, which the Shipping & Returns page promises within 5-7 working days.
 - **System** (`/admin/system`) — the `error_logs` list (resolve / reopen / clear) via `GET/PATCH/DELETE /api/admin/errors`, and **Download backup** via `GET /api/admin/backup` (orders, items, books, notification rules, saved addresses, wishlists; not Supabase Auth accounts or Storage images). The backup holds customer names/phones/addresses — keep it private. See `BACKUP-AND-RESTORE.md`.
 - **Print Invoice** — from `/admin/orders`, each order has a "Print Invoice" link opening `/admin/orders/[id]/invoice` in a new tab: a plain black-on-white, print-styled Bill of Supply (logo + business details on the left, "BILL OF SUPPLY" centered, Bill To block, line items, Grand Total/Delivery Fee/Total Paid, Authorised Signatory footer) matching the business's existing real invoice format (Invoice #469). Letterhead details live in `lib/seller-details.ts` (reuses `CONTACT` from `lib/utils.ts` — one source of truth, not re-typed). No GSTIN/HSN/tax fields — it's a Bill of Supply, not a GST Tax Invoice. The actual document markup lives in `components/admin/InvoiceSheet.tsx`, shared with bulk printing below. See `order-invoice-user-stories.md` for the full story and explicitly out-of-scope items (customer-facing access, packing slip — both deferred).
   - **Numbering:** `invoice-number-column.sql` (adds the column, sequence, and RPC) starts the sequence at **1** — the owner decided the website's invoices are their own series, separate from the business's earlier manual invoices. Numbers are assigned on the first admin print, so test invoices consume numbers: before launch, once test orders are cleared, run `alter sequence orders_invoice_number_seq restart with 1; update orders set invoice_number = null;` (see the comments in that file).
@@ -276,8 +282,8 @@ books (id, slug, title_hindi, title_english, price, category, level, language,
 notification_rules (id, name, description, trigger, channel, recipients, subject, body,
                     whatsapp_numbers, whatsapp_message, active, created_at, audience)
                     -- trigger: order_placed | order_shipped | order_delivered |
-                    --          order_returned | daily_digest | weekly_digest |
-                    --          cart_abandoned
+                    --          order_returned | order_cancelled | daily_digest |
+                    --          weekly_digest | cart_abandoned | critical_error
                     -- channel: email | whatsapp | both
                     -- audience: admin (default, staff-facing "Dear Admin" copy) |
                     --           customer (the 3 seeded order-lifecycle rules —
@@ -311,7 +317,7 @@ all been run on the live database (checked 2026-10-24). Each is also folded into
 - `wishlist` — properly scoped to the owning user (select/insert/delete all check `auth.uid() = user_id`).
 - `phone_otps` — no policies whatsoever; service role only.
 - `books` — public SELECT (`for select using (true)`); no insert/update/delete policy for anon at all, so writes only happen through the service-role admin route.
-- `notification_rules`/`notification_logs` — `schema.sql` enables RLS with no policies (service role only), and the code relies only on that — but the old permissive anon policies are **still live** until the drop statements in Known issues are run.
+- `notification_rules`/`notification_logs` — `schema.sql` enables RLS with no policies (service role only), and the live database now matches: the old permissive anon policies were dropped on 2026-11-05.
 - `saved_addresses` — scoped to the owning user (select/insert/update/delete all check `auth.uid() = user_id`).
 - `error_logs`, `analytics_events`, `rate_limit_hits` — RLS on, no policies; service role only.
 - `take_stock()` RPC — execute revoked from `public`/`anon`/`authenticated`, granted to `service_role` only.
@@ -446,7 +452,7 @@ the layout's own route.
 - Founder timeline — real photos, refined content (mobile scroll fix done in PR #4)
 - Final copy for book descriptions, table of contents, author bios (the fields exist since PR #28; the content is the owner's to write)
 - Sample pages on book detail pages (not built)
-- Run the notification-policy drop SQL (see Known issues)
+- ~~Run the notification-policy drop SQL~~ — done 2026-11-05
 - A logged-in pass on the live site after the Next 15 / React 19 upgrade — PR #30 was tested locally, but not with real sign-in, payments or real-order invoices
 
 ---
@@ -465,7 +471,7 @@ the layout's own route.
 | WhatsApp | Meta Cloud API | Code already calls it in `fireNotifications()`; start business verification early — approval takes 2–4 weeks |
 
 ### Remaining Phase 2 work
-- ~~Tighten RLS on `notification_rules`/`notification_logs`~~ code done — only the live-database drop SQL is left (see Known issues)
+- ~~Tighten RLS on `notification_rules`/`notification_logs`~~ — done, code and live database (2026-11-05)
 - Real Google OAuth + role-based access for admin (staff vs admin)
 - ~~Catalog management from admin: edit/create books, create/edit bundles, migrate `lib/books.ts` to a Supabase `books` table~~ ✓ done — see "Book catalog" above and `/admin/books`
 - ~~Real cover-image upload to Supabase Storage~~ ✓ done — see "Book catalog" above

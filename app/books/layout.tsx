@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageAddress } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: {
@@ -7,11 +8,11 @@ export const metadata: Metadata = {
   },
   description:
     'Browse our complete collection of 30+ Hindustani Classical Music books — instrumental, vocal, raag theory, kathak, CBSE and research titles.',
-  openGraph: {
-    title: 'All Books | Sangit Shree Prakashan',
-    description: 'Browse 30+ Hindustani Classical Music books across all categories.',
-    type: 'website',
-  },
+  ...pageAddress(
+    '/books',
+    'All Books | Sangit Shree Prakashan',
+    'Browse 30+ Hindustani Classical Music books across all categories.',
+  ),
 };
 
 export default function BooksLayout({ children }: { children: React.ReactNode }) {

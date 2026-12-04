@@ -206,7 +206,7 @@ alter table notification_rules add constraint notification_rules_audience_check
 -- that's what gets dropped and recreated here.
 alter table notification_rules drop constraint if exists notification_rules_trigger_check;
 alter table notification_rules add constraint notification_rules_trigger_check
-  check (trigger in ('order_placed','order_shipped','order_delivered','order_returned','daily_digest','weekly_digest','cart_abandoned'));
+  check (trigger in ('order_placed','order_shipped','order_delivered','order_returned','order_cancelled','daily_digest','weekly_digest','cart_abandoned','critical_error'));
 
 -- Returns: an admin marks a delivered order "returned" once the book is back. The
 -- status check is widened here for databases created before 'returned' existed
@@ -288,6 +288,24 @@ values (
   array['{{customer_phone}}'],
   E'*We''ve received your returned book* 📦\n\n*Order ID:* {{order_id}}\nReceived on {{returned_at}}.\n\nWe''ll check it and contact you shortly about your replacement or refund.\n\nNeed help? Write to us at {{support_email}} or call {{support_phone}}.',
   true,
+  'customer'
+)
+on conflict (id) do nothing;
+
+-- Order cancelled: seeded switched OFF, so nothing is sent until an admin turns it on in /admin/notifications.
+insert into notification_rules (id, name, description, trigger, channel, recipients, subject, body, whatsapp_numbers, whatsapp_message, active, audience)
+values (
+  'order-cancelled-customer',
+  'Order Cancelled (Customer)',
+  'Sent to the customer when an admin marks their order as cancelled.',
+  'order_cancelled',
+  'both',
+  array['{{customer_email}}'],
+  'Your Order Has Been Cancelled — {{order_id}} | Sangit Shree Prakashan',
+  E'Dear {{customer_name}},\n\nYour order {{order_id}} with Sangit Shree Prakashan has been cancelled.\n\nCancelled order\n---------------\n{{items_list}}\n\nOrder total : {{order_total}}\nCancelled on: {{cancelled_at}}\n\nIf you paid online, the full amount will be refunded to your original payment method. Refunds usually appear within 5-7 working days.\n\nIf you did not ask us to cancel this order, or you have any questions, please contact us at {{support_phone}} or {{support_email}} and we will help right away.\n\nWarm regards,\nSangit Shree Prakashan',
+  array['{{customer_phone}}'],
+  E'*Your order has been cancelled* ❌\n\n*Order ID:* {{order_id}}\n*Total:* {{order_total}}\n\nIf you paid online, your full refund goes back to the original payment method within 5-7 working days.\n\nQuestions? Write to us at {{support_email}} or call {{support_phone}}.',
+  false,
   'customer'
 )
 on conflict (id) do nothing;
@@ -465,6 +483,12 @@ alter table books
   add column if not exists publication_year integer check (publication_year is null or publication_year between 1900 and 2100),
   add column if not exists table_of_contents text[],      -- one entry per line
   add column if not exists about_authors    text;
+
+-- ── Book sample pages ──────────────────────────────────────────────────────
+-- (see book-sample-pages.sql) up to 8 "Look inside" images per book.
+
+alter table books
+  add column if not exists sample_pages text[];
 
 -- ── Error log ──────────────────────────────────────────────────────────────
 -- (see error-logs.sql) server and browser errors, reviewed in Admin -> System.

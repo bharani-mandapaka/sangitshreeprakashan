@@ -91,6 +91,17 @@ function OrderRow({
   const handleStatus = (e: React.ChangeEvent<HTMLSelectElement>) => {
     e.stopPropagation();
     const newStatus = e.target.value as OrderStatus;
+    if (newStatus === 'cancelled' && order.status !== 'cancelled') {
+      // Refunds are done by hand, so say so before it is easy to forget.
+      const ok = window.confirm(
+        `Cancel order ${order.id}?
+
+If the customer paid online, refund the payment yourself in the Razorpay dashboard (Payments -> the payment -> Refund). The site does not refund automatically, and copies are not put back in stock.
+
+The customer is sent a cancellation message if that rule is switched on in Notifications.`,
+      );
+      if (!ok) return;
+    }
     if (newStatus === 'shipped' && !order.shipped_at) {
       // First-time shipment — collect tracking info before calling the API.
       // The <select> stays controlled to the unchanged `status` prop below,
@@ -165,7 +176,7 @@ function OrderRow({
       </tr>
 
       {expanded && (
-        <tr className="bg-[#060000]">
+        <tr className="bg-[#0C0102]">
           <td colSpan={8} className="px-4 py-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-sm">
 
@@ -565,7 +576,7 @@ export default function OrdersPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-[#0A0000] border border-gold/10 rounded-2xl overflow-hidden">
+      <div className="bg-[#130304] border border-gold/10 rounded-2xl overflow-hidden">
         {loading ? (
           <div className="py-16 text-center">
             <RefreshCw size={22} className="text-gold/40 animate-spin mx-auto mb-3" />

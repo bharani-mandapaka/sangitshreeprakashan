@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { fireNotifications } from '@/lib/notifications-sender';
-import { CONTACT } from '@/lib/utils';
+import { CONTACT, formatPrice } from '@/lib/utils';
 import { logError } from '@/lib/error-log';
 
 const ALL_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'returned', 'cancelled'];
@@ -54,7 +54,7 @@ function itemsListFrom(items: { title_english: string; qty: number; price: numbe
 // That policy is now dropped entirely; only this route (service-role,
 // admin-gated) can update an order.
 //
-// This also fires the order_shipped/order_delivered/order_returned customer
+// This also fires the order_shipped/order_delivered/order_returned/order_cancelled customer
 // notifications (see supabase/schema.sql for the seeded rules) — but only the
 // first time an order transitions into that status. shipped_at/delivered_at/returned_at start null and
 // only ever get set once, which both supplies the "date & time" shown to the
@@ -90,6 +90,9 @@ export async function PATCH(req: NextRequest) {
   const firstShip = status === 'shipped' && !existing.shipped_at;
   const firstDeliver = status === 'delivered' && !existing.delivered_at;
   const firstReturn = status === 'returned' && !existing.returned_at;
+  // There is no cancelled_at column: the message goes out when the status moves INTO cancelled,
+  // so saving "cancelled" again on an already-cancelled order sends nothing.
+  const firstCancel = status === 'cancelled' && existing.status !== 'cancelled';
 
   // A book can only come back after it was delivered.
   if (status === 'returned' && existing.status !== 'delivered' && existing.status !== 'returned') {
@@ -130,14 +133,16 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: updateError.message }, { status: 500 });
   }
 
-  // ── Fire the relevant customer notification, only on first transition ──────
+  // ── Send the relevant customer notification, only on first transition ─────
+  // Each send is awaited: on Vercel a function can be frozen as soon as it has replied, so a send
+  // that is merely started (not awaited) can be cut off, leaving the email unsent or its log unwritten.
   const notifyError = (err: unknown) => logError('admin/orders PATCH', err, {
     severity: 'warning',
     details: { orderId: id, note: 'Order status changed but the customer notification failed.' },
   });
 
   if (firstShip) {
-    fireNotifications('order_shipped', {
+    await fireNotifications('order_shipped', {
       order_id: id,
       customer_name: existing.customer_name,
       customer_email: existing.customer_email,
@@ -150,8 +155,9 @@ export async function PATCH(req: NextRequest) {
   if (firstDeliver) {
     const deliveredAtStr = new Date(patch.delivered_at as string).toLocaleString('en-IN', {
       day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      timeZone: 'Asia/Kolkata',
     });
-    fireNotifications('order_delivered', {
+    await fireNotifications('order_delivered', {
       order_id: id,
       customer_name: existing.customer_name,
       customer_email: existing.customer_email,
@@ -166,14 +172,32 @@ export async function PATCH(req: NextRequest) {
   if (firstReturn) {
     const returnedAtStr = new Date(patch.returned_at as string).toLocaleString('en-IN', {
       day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      timeZone: 'Asia/Kolkata',
     });
-    fireNotifications('order_returned', {
+    await fireNotifications('order_returned', {
       order_id: id,
       customer_name: existing.customer_name,
       customer_email: existing.customer_email,
       customer_phone: existing.customer_phone,
       items_list: itemsListFrom(existing.order_items ?? []),
       returned_at: returnedAtStr,
+      support_email: CONTACT.email1,
+      support_phone: CONTACT.phone1,
+    }).catch(notifyError);
+  }
+
+  if (firstCancel) {
+    const cancelledAtStr = new Date().toLocaleString('en-IN', {
+      day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata',
+    });
+    await fireNotifications('order_cancelled', {
+      order_id: id,
+      customer_name: existing.customer_name,
+      customer_email: existing.customer_email,
+      customer_phone: existing.customer_phone,
+      items_list: itemsListFrom(existing.order_items ?? []),
+      order_total: formatPrice(existing.subtotal),
+      cancelled_at: cancelledAtStr,
       support_email: CONTACT.email1,
       support_phone: CONTACT.phone1,
     }).catch(notifyError);
