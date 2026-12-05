@@ -134,7 +134,7 @@ The customer is sent a cancellation message if that rule is switched on in Notif
   return (
     <>
       <tr
-        className="border-b border-gold/5 hover:bg-white/2 transition-colors cursor-pointer"
+        className="border-b border-gold/5 hover:bg-white/[0.02] transition-colors cursor-pointer"
         onClick={() => setExpanded((p) => !p)}
       >
         <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>

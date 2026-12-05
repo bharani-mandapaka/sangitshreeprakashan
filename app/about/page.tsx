@@ -310,7 +310,7 @@ export default function AboutPage() {
                     {isAbove ? (
                       <div className="flex flex-col items-center w-full">
                         {/* Card */}
-                        <div className="w-[calc(var(--tl-item-w)-20px)] bg-[#180405] border border-gold/12 hover:border-gold/35 rounded-xl p-3.5 transition-all duration-300 group shadow-lg">
+                        <div className="w-[calc(var(--tl-item-w)-20px)] bg-[#180405] border border-gold/[0.12] hover:border-gold/35 rounded-xl p-3.5 transition-all duration-300 group shadow-lg">
                           <span className={`inline-block text-[9px] font-cinzel font-bold uppercase tracking-widest px-2 py-0.5 rounded-full mb-2 ${item.tagClass}`}>
                             {item.tag}
                           </span>
@@ -349,7 +349,7 @@ export default function AboutPage() {
                         {/* Connector down from dot */}
                         <div className="w-px flex-1 min-h-[12px] bg-gradient-to-b from-gold/55 to-gold/20" />
                         {/* Card */}
-                        <div className="w-[calc(var(--tl-item-w)-20px)] bg-[#180405] border border-gold/12 hover:border-gold/35 rounded-xl p-3.5 transition-all duration-300 group shadow-lg">
+                        <div className="w-[calc(var(--tl-item-w)-20px)] bg-[#180405] border border-gold/[0.12] hover:border-gold/35 rounded-xl p-3.5 transition-all duration-300 group shadow-lg">
                           <span className={`inline-block text-[9px] font-cinzel font-bold uppercase tracking-widest px-2 py-0.5 rounded-full mb-2 ${item.tagClass}`}>
                             {item.tag}
                           </span>
@@ -375,7 +375,7 @@ export default function AboutPage() {
             {/* End-cap glyph */}
             <div className="flex items-center flex-shrink-0 pl-2" style={{ height: '560px' }}>
               <div className="flex flex-col items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-gold/30 ring-4 ring-gold/8" />
+                <div className="w-3 h-3 rounded-full bg-gold/30 ring-4 ring-gold/[0.08]" />
                 <p className="font-cinzel text-gold/30 text-[9px] uppercase tracking-widest"
                    style={{ writingMode: 'vertical-rl' }}>
                   Legacy Lives On

@@ -575,6 +575,9 @@ export default function CheckoutPage() {
                     <label className="block text-cream/50 text-xs uppercase tracking-widest mb-1.5 font-cinzel">Phone *</label>
                     <input id="checkout-phone" className={fieldClass('phone')} type="tel" inputMode="tel" required autoComplete="tel" value={form.phone} onChange={(e) => setField('phone', e.target.value)} placeholder="+91 99999 99999" />
                     {fieldError('phone')}
+                    <p className="text-cream/45 text-[11px] mt-1.5 leading-relaxed">
+                      We&apos;ll send your order updates to this number on WhatsApp, and by email.
+                    </p>
                   </div>
 
                   <div>

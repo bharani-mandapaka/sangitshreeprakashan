@@ -887,7 +887,7 @@ export default function AdminBooksPage() {
                   filtered.map((b) => {
                     const meta = categoryMeta[b.category as BookCategory];
                     return (
-                      <tr key={b.id} className="border-b border-gold/5 hover:bg-white/2 transition-colors">
+                      <tr key={b.id} className="border-b border-gold/5 hover:bg-white/[0.02] transition-colors">
                         <td className="px-4 py-3">
                           <div className="relative w-9 h-12 rounded overflow-hidden bg-black/40 border border-gold/10 flex-shrink-0">
                             {b.cover_image ? (
