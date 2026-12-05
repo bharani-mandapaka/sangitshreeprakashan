@@ -418,7 +418,7 @@ function AddUserModal({ onClose }: { onClose: () => void }) {
                       key={r}
                       onClick={() => setRole(r)}
                       className={`flex-1 py-2 rounded-xl border text-[11px] font-cinzel font-bold uppercase tracking-widest transition-all ${
-                        role === r ? ROLE_META[r].color : 'border-white/8 text-cream/30 hover:text-cream/60 hover:border-white/15'
+                        role === r ? ROLE_META[r].color : 'border-white/[0.08] text-cream/30 hover:text-cream/60 hover:border-white/15'
                       }`}
                     >
                       {r}
@@ -449,7 +449,7 @@ function AddUserModal({ onClose }: { onClose: () => void }) {
                       key={r}
                       onClick={() => setRole(r)}
                       className={`flex-1 py-2 rounded-xl border text-[11px] font-cinzel font-bold uppercase tracking-widest transition-all ${
-                        role === r ? ROLE_META[r].color : 'border-white/8 text-cream/30 hover:text-cream/60'
+                        role === r ? ROLE_META[r].color : 'border-white/[0.08] text-cream/30 hover:text-cream/60'
                       }`}
                     >
                       {r}
@@ -478,7 +478,7 @@ function UserRow({ user }: { user: AppUser }) {
   };
 
   return (
-    <tr className="border-b border-gold/5 hover:bg-white/2 transition-colors group">
+    <tr className="border-b border-gold/5 hover:bg-white/[0.02] transition-colors group">
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
           <Avatar user={user} size={9} />
@@ -595,7 +595,7 @@ export default function UsersPage() {
             className={`flex items-center gap-1.5 text-xs font-cinzel font-bold uppercase tracking-widest px-3 py-1.5 rounded-full border transition-all ${
               filter === r
                 ? r === 'all' ? 'bg-white/10 border-white/20 text-cream' : ROLE_META[r].color
-                : 'border-white/8 text-cream/30 hover:text-cream/60 hover:border-white/15'
+                : 'border-white/[0.08] text-cream/30 hover:text-cream/60 hover:border-white/15'
             }`}
           >
             {r === 'all' ? <Shield size={11} /> : null}

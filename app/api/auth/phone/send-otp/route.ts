@@ -4,6 +4,7 @@ import { logError } from '@/lib/error-log';
 import { normalizePhone, generateOtp } from '@/lib/phone-auth';
 import { isWhatsAppOtpConfigured, sendWhatsAppOtp } from '@/lib/whatsapp-otp';
 import { limitAndRecord, getClientIp, tooManyRequests } from '@/lib/rate-limit';
+import { PHONE_LOGIN_ENABLED } from '@/lib/features';
 
 const OTP_TTL_MS = 15 * 60 * 1000;     // codes are valid for 15 minutes
 const RESEND_COOLDOWN_MS = 30 * 1000;  // don't let the same phone spam requests
@@ -15,6 +16,12 @@ const SENDS_PER_PHONE_PER_HOUR = 5;
 const HOUR_MS = 60 * 60 * 1000;
 
 export async function POST(req: NextRequest) {
+  // Phone login is switched off until WhatsApp codes work for customers (lib/features.ts). Refused
+  // here too, not only hidden on the page, so it can't be used by calling this route directly.
+  if (!PHONE_LOGIN_ENABLED) {
+    return NextResponse.json({ error: 'Phone login is coming soon. Please continue with Google, or check out as a guest.' }, { status: 503 });
+  }
+
   const body = await req.json().catch(() => null);
   const rawPhone = body?.phone;
   if (typeof rawPhone !== 'string') {

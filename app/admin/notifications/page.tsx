@@ -21,8 +21,8 @@ const TRIGGER_LABELS: Record<NotificationTrigger, string> = {
   order_delivered: 'Order marked delivered',
   order_returned:  'Returned order received',
   order_cancelled: 'Order marked cancelled',
-  daily_digest:    'Daily at 8:00 AM',
-  weekly_digest:   'Every Monday 8:00 AM',
+  daily_digest:    'Daily at 7:30 AM',
+  weekly_digest:   'Every Monday 7:30 AM',
   cart_abandoned:  'Cart abandoned (1 h)',
   critical_error:  'Critical error logged',
 };
@@ -911,7 +911,7 @@ export default function NotificationsPage() {
 
         {loading ? (
           <div className="space-y-3">
-            {[1, 2].map((i) => <div key={i} className="h-16 rounded-2xl bg-white/3 animate-pulse" />)}
+            {[1, 2].map((i) => <div key={i} className="h-16 rounded-2xl bg-white/[0.03] animate-pulse" />)}
           </div>
         ) : rules.length === 0 ? (
           <div className="bg-[#130304] border border-gold/[0.08] rounded-2xl p-12 text-center">
@@ -955,7 +955,7 @@ export default function NotificationsPage() {
 
         {loading ? (
           <div className="space-y-2">
-            {[1, 2, 3].map((i) => <div key={i} className="h-10 rounded-xl bg-white/3 animate-pulse" />)}
+            {[1, 2, 3].map((i) => <div key={i} className="h-10 rounded-xl bg-white/[0.03] animate-pulse" />)}
           </div>
         ) : logs.length === 0 ? (
           <div className="bg-[#130304] border border-gold/[0.08] rounded-2xl p-10 text-center">
@@ -1006,7 +1006,7 @@ export default function NotificationsPage() {
                 </thead>
                 <tbody>
                   {logs.map((log) => (
-                    <tr key={log.id} className="border-b border-gold/5 last:border-0 hover:bg-white/2 transition-colors">
+                    <tr key={log.id} className="border-b border-gold/5 last:border-0 hover:bg-white/[0.02] transition-colors">
                       <td className="px-4 py-3 text-cream/40 text-xs whitespace-nowrap">{fmtDateTime(log.sent_at)}</td>
                       <td className="px-4 py-3 text-cream/80 text-xs font-cinzel font-semibold max-w-[180px] truncate">{log.rule_name}</td>
                       <td className="px-4 py-3 whitespace-nowrap">

@@ -174,16 +174,23 @@ export default function Navbar() {
             className="fixed inset-x-0 top-16 z-40 bg-dark/98 backdrop-blur-xl border-b border-gold/10 md:hidden"
           >
             <div className="px-6 py-6 flex flex-col gap-5">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="font-cinzel text-lg text-cream/80 hover:text-gold transition-colors"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                // Same look as the desktop tabs: spaced capitals, the current page in gold and underlined.
+                const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`font-cinzel text-[15px] uppercase tracking-[0.16em] transition-colors hover:text-gold self-start pb-1 border-b-2 ${
+                      active ? 'text-gold border-gold' : 'text-cream/85 border-transparent'
+                    }`}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
               <div className="divider-gold" />
               <Link
                 href="/books"
