@@ -28,7 +28,12 @@ import { createInvoiceLinkToken } from '@/lib/invoice-link';
 //   3. That specific razorpay_payment_id hasn't already been used to create
 //      an order — otherwise the same successful payment could be resubmitted
 //      repeatedly to create any number of orders from a single charge.
-const EXPECTED_DELIVERY_DAYS = 7;
+// Dispatch within 2 days, then 3-7 days to reach the customer (it depends on the city). The customer is
+// told the range, not a date. The date saved on the order is the latest case (2 + 7 days).
+const DISPATCH_DAYS = 2;
+const DELIVERY_DAYS_MIN = 3;
+const DELIVERY_DAYS_MAX = 7;
+const EXPECTED_DELIVERY_DAYS = DISPATCH_DAYS + DELIVERY_DAYS_MAX;
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
@@ -233,9 +238,6 @@ export async function POST(req: NextRequest) {
       `• ${i.titleEnglish} × ${i.qty}  —  ₹${(priceByBookId[i.bookId] * i.qty).toLocaleString('en-IN')}`,
     )
     .join('\n');
-  const expectedDeliveryStr = expectedDeliveryDate.toLocaleDateString('en-IN', {
-    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata',
-  });
 
   const notifVars: Record<string, string> = {
     order_id:              id,
@@ -247,7 +249,8 @@ export async function POST(req: NextRequest) {
     shipping_address:      `${billingAddress.line1}, ${billingAddress.city}, ${billingAddress.state} — ${billingAddress.pincode}`,
     order_total:           `₹${subtotal.toLocaleString('en-IN')}`,
     payment_method:        paymentMethod ?? 'razorpay',
-    expected_delivery_date: expectedDeliveryStr,
+    // Worded to follow "reach you ..." in the customer email, so it reads as a range, not a date.
+    expected_delivery_date: `within ${DELIVERY_DAYS_MIN}–${DELIVERY_DAYS_MAX} days of dispatch`,
   };
 
   await fireNotifications('order_placed', notifVars)
