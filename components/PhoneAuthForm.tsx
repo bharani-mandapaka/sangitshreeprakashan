@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuthStore } from '@/lib/auth-store';
+import { PHONE_LOGIN_ENABLED } from '@/lib/features';
 
 function GoogleIcon() {
   return (
@@ -111,7 +112,33 @@ export default function PhoneAuthForm({ mode, next }: { mode: Mode; next: string
             <div className="flex-1 h-px bg-gold/10" />
           </div>
 
-          {step === 'phone' ? (
+          {!PHONE_LOGIN_ENABLED ? (
+            // Phone login needs WhatsApp, which isn't live for customers yet (lib/features.ts).
+            <div aria-disabled="true" className="space-y-3 opacity-60">
+              <div className="flex items-center justify-between">
+                <span className="block text-cream/50 text-xs uppercase tracking-widest font-cinzel">
+                  Phone Number
+                </span>
+                <span className="text-[10px] font-cinzel uppercase tracking-widest text-gold border border-gold/40 rounded-full px-2 py-0.5">
+                  Coming soon
+                </span>
+              </div>
+              <div className="flex items-center gap-2 rounded-lg border border-gold/20 bg-white/[0.02] cursor-not-allowed">
+                <span className="pl-4 py-2.5 text-cream/40 flex-shrink-0">+91</span>
+                <input
+                  className="min-w-0 flex-1 bg-transparent border-0 py-2.5 pr-4 text-cream/40 placeholder:text-cream/30 cursor-not-allowed"
+                  type="tel"
+                  placeholder="98765 43210"
+                  disabled
+                  aria-label="Phone number (coming soon)"
+                />
+              </div>
+              <p className="text-cream/60 text-xs leading-relaxed">
+                {mode === 'login' ? 'Login' : 'Sign-up'} with your phone number is coming soon. For now, use
+                Continue with Google above, or simply check out as a guest: no account needed.
+              </p>
+            </div>
+          ) : step === 'phone' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
                 <label className="block text-cream/50 text-xs uppercase tracking-widest mb-1.5 font-cinzel">

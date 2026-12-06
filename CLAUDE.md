@@ -115,6 +115,7 @@ WHATSAPP_OTP_TEMPLATE_HAS_BUTTON # optional
 RAZORPAY_KEY_ID                # required — also returned to the browser (public by design)
 RAZORPAY_KEY_SECRET            # required — server-only, signs/verifies payments
 NEXT_PUBLIC_SITE_URL           # optional — the site's public address (no trailing slash); defaults to https://sangit-shree-prakashan.vercel.app. Set to https://sangitshreeprakashan.com in Production at the domain switch, then redeploy (inlined at build time)
+NEXT_PUBLIC_PHONE_LOGIN_ENABLED # optional — "true" turns phone-number login on (lib/features.ts). Off by default: /login and /signup show it as "coming soon" and /api/auth/phone/send-otp returns 503, until WhatsApp codes work for customers (Meta approval). Inlined at build time: redeploy after changing
 ```
 
 **Site address and SEO tags:** `lib/site.ts` holds `SITE_URL` (and `pageAddress()`, which gives each public page its canonical link and `og:url`). `app/robots.ts` (robots.txt: public pages crawlable; `/admin`, `/api/`, `/checkout`, `/profile`, `/login`, `/signup`, `/orders` kept out), `app/sitemap.ts`, the layout's `metadataBase` and each book's structured data all read it. A page that sets its own `openGraph` replaces the layout's whole set, so use `pageAddress()` for the full set. The six admin links inside the default notification templates (`lib/notifications-store.ts`) still use the Vercel address.
@@ -195,6 +196,8 @@ before, and never unconditionally.**
   of the top of the new step.
 
 ## Phone auth (customer sign-up/login)
+**Switched off for launch (2026-12-04, owner's choice "coming soon"):** `PHONE_LOGIN_ENABLED` in `lib/features.ts` (env `NEXT_PUBLIC_PHONE_LOGIN_ENABLED`) is off, so the phone form shows disabled with a "Coming soon" note and the send-code route refuses with 503; Google sign-in and guest checkout are unaffected. Set it to `true` (also for local testing) to bring back everything described below.
+
 Supabase Auth only ships with email+password out of the box, so phone-first
 auth is layered on top of it rather than replacing it:
 - The "email" Supabase sees is synthetic: `phone-<digits>@ssp-phone-auth.internal`.

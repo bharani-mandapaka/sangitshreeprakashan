@@ -71,7 +71,7 @@ export default function CartDrawer() {
                 items.map(({ book, quantity }) => (
                   <div
                     key={book.id}
-                    className="flex gap-3 p-3 rounded-xl bg-white/3 border border-gold/[0.08] hover:border-gold/20 transition-colors"
+                    className="flex gap-3 p-3 rounded-xl bg-white/[0.03] border border-gold/[0.08] hover:border-gold/20 transition-colors"
                   >
                     {/* Cover thumbnail */}
                     <div className="relative w-14 h-20 flex-shrink-0 rounded-lg overflow-hidden">

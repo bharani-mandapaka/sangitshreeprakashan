@@ -112,6 +112,17 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 - [ ] Found in Test D (2026-12-01): cancelling an order told the customer nothing. Added the `order_cancelled` trigger, a customer rule (email + WhatsApp, wording mentions the 5-7 working day refund), and a confirmation prompt in the admin Orders list that reminds the admin to refund by hand in Razorpay. **Run `order-cancelled-migration.sql` in the Supabase SQL editor**, read the wording in Admin -> Notifications and switch the rule on when happy; it is seeded off. The code works before the SQL is run (it just finds no rule).
 - Decided 2026-11-05: no refund button and no stock restore on cancel; refunds stay manual in the Razorpay dashboard (see CLAUDE.md, Admin panel -> Orders).
 
+### Week of 2026-12-01: owner checks, decisions and pre-launch polish (branch `chore/prelaunch-polish`)
+- [x] Owner checks done: Razorpay live account captures payments **automatically**; payment methods UPI, cards and netbanking; settlement bank account verified. The two secret-looking files in the OneDrive project folder were deleted.
+- [x] Decided: stay on the free Vercel and Supabase plans (risks accepted, see the free-plan section); **phone login shown as "coming soon"** until WhatsApp codes work (`lib/features.ts`, env `NEXT_PUBLIC_PHONE_LOGIN_ENABLED`, also refused by the send-code API).
+- [x] Checkout says under the phone field that order updates go to WhatsApp and email.
+- [x] Phone menu tabs now look like the desktop tabs (spaced capitals, current page gold and underlined).
+- [x] Admin Notifications shows the real digest times (7:30 AM India time, not 8:00).
+- [x] 13 style classes with opacity values Tailwind doesn't have (`/2`, `/3`, `/8`, `/12`) fixed; they did nothing, so default colours showed (e.g. a grey border instead of a faint one).
+- [x] `OWNER-MANUAL.md`: day-to-day running, statuses, manual refunds, invoices, catalog, notifications, alerts, what to do when something goes wrong, backups, who holds which account.
+- [ ] **No daily or weekly summary rule exists** in the live database, so the digests go to nobody. Add one in Admin → Notifications if the owner wants them.
+- [ ] Owner still to do: two-step login on the shop Gmail (if not done), legal pages, contact details, test `info@sangitshreeprakashan.com`, Hostinger access, the Meta rejection reason.
+
 ### Found on 2026-10-26 while testing Razorpay
 - [ ] **Customer confirmation email is rejected by Resend** — until a domain is verified it only sends to the owner address (`sangitshreeprakashan@gmail.com`), so no outside customer gets an email. Order WhatsApp to the admin number did send. Test emails with the owner address as the customer email until the domain is verified.
 - [ ] **Local testing writes to the live `error_logs`.** The preview server posted "hideName is not defined" to the real table; resolve those on Admin → System. Do not point local tests at the live database when avoidable.
