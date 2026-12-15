@@ -123,6 +123,7 @@ function BooksListContent({ initialBooks }: { initialBooks: Book[] }) {
           <div className="relative w-full sm:w-48">
             <ArrowUpDown size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-cream/60 pointer-events-none z-10" />
             <select
+              aria-label="Sort books"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               className="input-gold w-full text-sm font-cinzel !text-cream/60"

@@ -77,6 +77,16 @@
 - [x] **Faster book pages** (branch `perf/faster-customer-site`, merged as PR #20) — on Vercel, clicking a book felt slow because `/books/[slug]` was the only dynamic storefront route (`ƒ` in the `next build` table): every click re-queried Supabase (book + related books), 0.6–1.3s measured, uncached (`no-store`). Added `generateStaticParams` so every book page is built in advance (`●`), measured locally at ~10–30ms. Also `revalidate = 3600` on the home, `/books` and book pages as a safety net for edits made straight in Supabase (admin edits still refresh pages immediately via `revalidatePath`), and `sizes="48px"` on the Navbar/Footer logos so they stop requesting a full-width image. Books added later are built on first visit.
 - [x] **Admin edit-form staleness fix** (found while testing PR #9/#10) — opening a book's Edit form now refetches that book's current row fresh from Supabase, instead of trusting a possibly-stale in-memory list; the form always resends every field on save, so a stale cached row could silently revert changes made elsewhere.
 
+### Security, speed and accessibility check, 2026-12-05 (branch `chore/security-a11y`)
+- [x] `npm audit`: Next.js 15.5.28 → **15.5.29** (fixes 3 Next.js advisories) and `ws` 8.22 → 8.23 (used by Supabase realtime). Left: the older PostCSS bundled inside Next.js; it only runs at build time on our own CSS, so it can't be attacked from outside, and clearing it needs Next 16 (a big upgrade, not before launch).
+- [x] Protective headers on every page (`next.config.mjs`): X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy; the "X-Powered-By: Next.js" header removed. No Content-Security-Policy yet (Razorpay, Google sign-in and Supabase each need allowances; a wrong one breaks payments). Worth adding after launch, in report-only mode first.
+- [x] Checked: admin APIs return 401 without the admin login; the Supabase service key is only imported by server code; no secret files in git.
+- [x] PageSpeed (mobile, live site): home Accessibility 89 / Best Practices 100 / SEO 92; Books Performance 88 / Accessibility 88 / Best Practices 100 / SEO 100. Largest image shows at about 4 s on a slow phone connection.
+- [x] Accessibility fixes: a `<main>` landmark on public pages (`SiteShell`), a name for the Books sort dropdown, 24px tap areas for the slideshow dots (same look), footer column titles h4 → h2 (same look).
+- [ ] Owner's call (design): some small gold text is too faint to read easily (contrast), e.g. the Hindi subtitles (`text-gold/50`) and the 10px category labels on book cards (`text-gold/70`). Brightening them slightly would fix it.
+- [ ] Optional wording: the home page "Learn More" link could say "Learn More About Us" (search engines prefer descriptive link text).
+- [x] `HOSTING-FALLBACK.md`: where and how to move if Vercel objects to the free plan (Netlify recommended).
+
 ### Admin invoice printing (Bill of Supply)
 Scoped to a single admin-panel-only story — see `order-invoice-user-stories.md`. Modeled on
 the business's real existing invoice (Invoice #469), not the earlier Amazon.in example that
@@ -131,9 +141,9 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 ### Staying on the free plans (decided 2026-12-03) and the weekly backup (branch `feature/weekly-backup-email`)
 - Decision: the owner will not pay for Vercel Pro or Supabase Pro. Risks accepted: Vercel's Terms (section 4) limit Hobby to personal or non-commercial use and let Vercel remove a Hobby deployment without notice; Supabase Free pauses a project after a week of inactivity and has no automatic backups (500 MB database, 1 GB storage).
 - [x] Weekly backup email built: every Monday the weekly digest job emails a gzip of the data tables plus a how-full-are-the-free-plans note (`lib/backup.ts`, `lib/backup-email.ts`); `scripts/restore-backup.mjs` reads the `.json.gz`. Tested against stand-in services (31 checks: normal week, near-full warnings, email refused, database unreadable, wrong secret, admin download, restore script).
-- [ ] **Before merge (blocker from review):** set `CRON_SECRET` in Vercel Production (any long random string). It was never set, so the cron routes were open to anyone; they now refuse to run in production without it (`lib/cron-auth.ts`), which would also stop the daily and weekly digests until it is set.
+- [x] **Before merge (blocker from review):** set `CRON_SECRET` in Vercel Production (any long random string). It was never set, so the cron routes were open to anyone; they now refuse to run in production without it (`lib/cron-auth.ts`), which would also stop the daily and weekly digests until it is set. **Done; checked 2026-12-14: the live cron route answers 401 without it.**
 - [ ] After merge: run `usage-stats.sql` once in Supabase (optional; shows the real database size), and check the first Monday's email arrives.
-- [ ] Still to do for the free setup: a written fallback plan (where to move if Vercel objects), and confirm the daily digest job keeps the Supabase project active.
+- [x] Still to do for the free setup: a written fallback plan (where to move if Vercel objects), and confirm the daily digest job keeps the Supabase project active. **Done: `HOSTING-FALLBACK.md`; the daily job runs every day and reads the database, which keeps the project active.**
 
 ### Home page redesign (design work, **not committed**, on local branch `feature/home-banner-library`)
 - Decided: the curved-library photo (Unsplash, free licence) as the home banner, text on the left, the existing content kept but the WhatsApp button removed and the line "Our platform is dedicated to providing authentic and comprehensive books on theory, practical, and history of Hindustani Classical music." added; a tiny publisher line under the extra-bold title; no logo in the banner; the navbar name hides on the home page until the visitor scrolls; tabs are plain regular-weight capitals with a gold underline on the current page; search, account and cart are round dark glass buttons.
@@ -148,6 +158,13 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 ## Remaining work (as of 2026-10-24)
 
 > Consolidated list, grouped by who can move each item. Details live in the sections below.
+
+### 2026-12-14: merged, and what to check
+- [x] Merged into master: invoice link (#38), weekly backup email (#43), delivery wording and returned orders (#44), pre-launch polish (#45).
+- [ ] Owner: did `delivery-wording-migration.sql` run in Supabase? (Admin → Notifications → new-order customer email must say "reach you within ...", not "reach you by within ...".)
+- [ ] Owner: did the Monday backup email arrive at the shop Gmail (first one due 2026-12-07)?
+- [x] Domain switch written up in `CUTOVER-PLAN.md`; old-site addresses `/book/<n>` and `/gallery` now redirect (no 404s after the switch).
+- [ ] One live test order after these merges: Download Invoice button (also in a private window), "3–7 days" wording, Amount Paid, Shipped and Delivered emails with India time, cancel prompt.
 
 ### Waiting on Bharani or an outside party (blocks launch)
 - [~] **Vercel Production environment variables** — **partly done:** on 2026-10-21 the live admin login answered "Admin login is not configured on the server"; by 2026-10-22 it answers "Incorrect password", so `ADMIN_PASSWORD` has been added. Not checked, so assume still missing until someone confirms each one: orders, email, WhatsApp and phone login can't work live without the rest. The full list to have in Production: `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `PHONE_AUTH_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN`, `CRON_SECRET`, then redeploy (Vercel only applies new variables to new deployments). `.env.local` never reaches Vercel because it is git-ignored.
@@ -332,4 +349,4 @@ All three stories in `razorpay-integration-user-stories.md` are built:
 - [x] **GST — resolved:** Bharani/owner confirmed there is no GST on books, so the existing "Bill of Supply" format on `feature/admin-invoice-printing` (PR #10) is the right one; nothing to add.
 - [~] **Invoice numbering must start at 1 for the real site** (decided 2026-10-12). Done in code: `supabase/schema.sql` and `invoice-number-column.sql` both say `start with 1` now. Still to do before launch: numbers are assigned lazily on the first admin print, so every test invoice printed so far has consumed a number — **before launch**, once the test orders are cleared, run `alter sequence orders_invoice_number_seq restart with 1; update orders set invoice_number = null;` (or start from a clean production database). Invoice numbers should stay gap-free and in order once real invoices begin — confirm with the accountant whether they want one running series or a fresh series each financial year.
 - [x] ~~Checkout validation~~ — done, see Payments above (phone and PIN format, then the official PIN directory check).
-- [ ] **Set `CRON_SECRET`** in Vercel so only Vercel Cron can call `/api/cron/*`.
+- [x] **Set `CRON_SECRET`** in Vercel so only Vercel Cron can call `/api/cron/*`. Done 2026-12 (checked 2026-12-14).
