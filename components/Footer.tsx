@@ -44,7 +44,7 @@ export default function Footer() {
               </div>
             </Link>
             <p className="text-cream/50 text-sm leading-relaxed">
-              Publisher and distributor of Hindustani Classical Music books since decades. Serving students, teachers, and artists across India.
+              Publisher and distributor of Hindustani Classical Music books for decades. Serving students, teachers, and artists across India.
             </p>
           </div>
 

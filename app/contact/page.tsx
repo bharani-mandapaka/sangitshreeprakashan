@@ -25,8 +25,7 @@ const contactInfo = [
     label: 'Email',
     value: CONTACT.email1,
     href: `mailto:${CONTACT.email1}`,
-    subValue: CONTACT.email2,
-    subHref: `mailto:${CONTACT.email2}`,
+    // CONTACT.email2 (info@) is left out until that mailbox can receive mail (no MX records yet).
   },
   {
     icon: <Clock size={18} />,
@@ -42,14 +41,29 @@ const socials = [
 ];
 
 export default function ContactPage() {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '', website: '' });
   const [sent, setSent]   = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => { setLoading(false); setSent(true); }, 800);
+    setError('');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) setSent(true);
+      else setError(data.error || 'Something went wrong. Please try again.');
+    } catch {
+      setError('We could not reach the server. Please check your connection and try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -159,7 +173,7 @@ export default function ContactPage() {
                   at <span className="text-gold">{form.email}</span>.
                 </p>
                 <button
-                  onClick={() => { setSent(false); setForm({ name: '', email: '', phone: '', subject: '', message: '' }); }}
+                  onClick={() => { setSent(false); setForm({ name: '', email: '', phone: '', subject: '', message: '', website: '' }); }}
                   className="text-gold hover:underline text-sm font-cinzel mt-2"
                 >
                   Send another message
@@ -242,6 +256,25 @@ export default function ContactPage() {
                     placeholder="Tell us how we can help…"
                   />
                 </div>
+
+                {/* Hidden from people; bots fill it in and the server then ignores the message. */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                  <label>
+                    Website
+                    <input
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.website}
+                      onChange={(e) => setForm({ ...form, website: e.target.value })}
+                    />
+                  </label>
+                </div>
+
+                {error && (
+                  <p role="alert" className="text-red-400 text-sm bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
+                    {error}
+                  </p>
+                )}
 
                 <button
                   type="submit"
