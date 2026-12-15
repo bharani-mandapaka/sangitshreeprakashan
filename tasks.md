@@ -4,7 +4,48 @@
 > to #33 is merged to `master` and none are open. Branch names mentioned below are where each
 > piece was built; they are all on `master` now.
 >
-> Updated 2026-11-05: two more features are built but **not merged yet** (PRs open: `feature/critical-error-alerts`, `feature/book-sample-pages`), Razorpay TEST keys are now live on Vercel, and see "Since 2026-10-24" below.
+> Updated 2026-12-15: everything built so far is merged (critical-error alerts and book sample pages included); Razorpay TEST keys are on Vercel. What is still open is listed in "Open tasks at a glance" right below; the sections after it are history and detail.
+
+## Open tasks at a glance (2026-12-15)
+
+**You or the owner can do now**
+1. Run `delivery-wording-migration.sql` in Supabase (or confirm it ran).
+2. Confirm the Monday backup email arrived at the shop Gmail (first due 2026-12-07).
+3. One live test order: Download Invoice button (also in a private window), "3-7 days" wording, Amount Paid, Shipped and Delivered emails with India time, cancel prompt. Also try a cancelled payment and a replayed or tampered payment.
+4. Confirm the real dispatch time (the owner said 2 days is the maximum).
+5. Run `order-cancelled-migration.sql` if not yet run, read the wording in Admin → Notifications, switch the rule on.
+6. Switch on the critical-error alert rule and add recipients (it is seeded off, nobody listed).
+7. Add the daily and weekly summary rules if wanted (none exist, so digests go to nobody).
+8. Two-step login on the shop Gmail (unconfirmed); confirm international cards are off in Razorpay.
+9. Read the legal pages (`/privacy`, `/terms`, `/shipping-returns`) and the contact details; get a professional review of the 7-day damaged-book window, "refund in 5-7 working days", the Kanpur courts line and the data-sharing list.
+10. Optional: run `usage-stats.sql`.
+11. Resolve the test errors in Admin → System (local testing wrote them to the live table).
+
+**Waiting on Bharani or an outside party**
+12. Merge the `chore/launch-hardening` pull request.
+13. Check every secret is set in Vercel Production, redeploy, then one end-to-end test on the live address.
+14. Supabase Site URL (still localhost, so Google sign-in on the live site goes to localhost).
+15. Vercel preview protection: set to "Only Production Deployments" so PR previews open for outsiders.
+16. Resend email domain (three DNS records for `mail.sangitshreeprakashan.com`; the domain is claimed by another Resend team) and which Resend account owns production email. Until then customer emails reach only the owner address.
+17. Meta Business Verification (2-4 weeks) and the reason for the earlier rejection. Gates WhatsApp to real customers, WhatsApp login codes, the admin users-page code and the approved login-code template.
+18. Hostinger access, and a working `info@sangitshreeprakashan.com` (the domain has no mail records yet).
+19. Domain cutover (`CUTOVER-PLAN.md`), then set `NEXT_PUBLIC_SITE_URL`, redeploy, add to Google Search Console and submit the sitemap; swap Razorpay to the live key pair (never regenerate the live key).
+
+**Right before launch**
+20. Reset the invoice counter to 1 and clear test orders and test accounts (ask the accountant: one running series or a new one each financial year).
+21. Revert the admin alert number to +917408452828, only when the owner says.
+22. Full logged-in pass on the live site (Google and phone sign-in, profile, Orders, Wishlist, sign-out; first real check of sign-in, payment and real-order invoices on Next 15).
+23. Final content: book descriptions, contents, author bios; real founder-timeline photos.
+24. Google sign-in branding: needs Supabase's paid Custom Domain, so not under the free-plan rule; the free part is the Google consent-screen name.
+
+**Later, not needed for launch**
+25. Per-person admin accounts and roles; create an order by hand from admin; admin users stored in Supabase.
+26. A code on delivery confirmation (needs a product decision).
+27. Guest invoice link in the confirmation email, or an order-lookup page.
+28. In-site return request form and return tracking (no refund button and no stock restore on cancel, decided).
+
+**Owner's call**
+29. Faint gold text contrast; "Learn More" wording; which home page design (and the shadcn redesign, parked).
 
 ## Done
 
@@ -111,15 +152,15 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 ### Delivery wording and returned orders (branch `chore/delivery-text-and-returned-revenue`, stacked on `fix/await-status-notifications`)
 - Decided 2026-12-03 by the owner: dispatch within **2 days**, delivery **3-7 days** (depends on the city), shipping **free**; a returned-and-refunded order does **not** count as revenue but its data stays (status Returned, shown on the dashboard and Orders header); a replacement keeps the order as Delivered so it counts.
 - [x] Wording changed on the checkout confirmation screen, the Shipping page and the order-placed email; revenue excludes returned orders (admin dashboard, Orders header, daily and weekly digests).
-- [ ] After merge: run `delivery-wording-migration.sql` once in Supabase (fixes the sentence "reach you by ..." in the live order-placed email).
+- [x] Merged (#44). Still to do by the owner: run `delivery-wording-migration.sql` once in Supabase (fixes the sentence "reach you by ..." in the live order-placed email); tracked in the list at the top.
 - [ ] Owner still to confirm the real dispatch time ("2 days" is what they said is the maximum).
 
-### Built, PR open, not merged yet
-- [ ] **Critical-error alerts** — `feature/critical-error-alerts`. New trigger `critical_error` (`lib/critical-alert.ts`, max 5 alerts an hour) so a paid-but-not-saved order alerts the admin. `critical-error-alert-migration.sql` seeds a rule that is **off with no recipients**; it has been run on the live database. Switch the rule on and add recipients in Admin → Notifications.
-- [ ] **Book sample pages ("Look inside")** — `feature/book-sample-pages`. Up to 8 page images per book, uploaded in Admin → Catalog, shown as thumbnails and a full-screen viewer (`components/SamplePages.tsx`). `book-sample-pages.sql` has been run on the live database.
+### Built and merged (owner steps left on the first)
+- [ ] **Critical-error alerts** (merged) — `feature/critical-error-alerts`. New trigger `critical_error` (`lib/critical-alert.ts`, max 5 alerts an hour) so a paid-but-not-saved order alerts the admin. `critical-error-alert-migration.sql` seeds a rule that is **off with no recipients**; it has been run on the live database. Switch the rule on and add recipients in Admin → Notifications.
+- [x] **Book sample pages ("Look inside")** (merged) — `feature/book-sample-pages`. Up to 8 page images per book, uploaded in Admin → Catalog, shown as thumbnails and a full-screen viewer (`components/SamplePages.tsx`). `book-sample-pages.sql` has been run on the live database.
 
 ### Order-cancelled message (branch `feature/order-cancelled-notification`, stacked on `fix/await-status-notifications`)
-- [ ] Found in Test D (2026-12-01): cancelling an order told the customer nothing. Added the `order_cancelled` trigger, a customer rule (email + WhatsApp, wording mentions the 5-7 working day refund), and a confirmation prompt in the admin Orders list that reminds the admin to refund by hand in Razorpay. **Run `order-cancelled-migration.sql` in the Supabase SQL editor**, read the wording in Admin -> Notifications and switch the rule on when happy; it is seeded off. The code works before the SQL is run (it just finds no rule).
+- [~] Merged; owner steps left (run the SQL if not yet, switch the rule on). Found in Test D (2026-12-01): cancelling an order told the customer nothing. Added the `order_cancelled` trigger, a customer rule (email + WhatsApp, wording mentions the 5-7 working day refund), and a confirmation prompt in the admin Orders list that reminds the admin to refund by hand in Razorpay. **Run `order-cancelled-migration.sql` in the Supabase SQL editor**, read the wording in Admin -> Notifications and switch the rule on when happy; it is seeded off. The code works before the SQL is run (it just finds no rule).
 - Decided 2026-11-05: no refund button and no stock restore on cancel; refunds stay manual in the Razorpay dashboard (see CLAUDE.md, Admin panel -> Orders).
 
 ### Week of 2026-12-01: owner checks, decisions and pre-launch polish (branch `chore/prelaunch-polish`)
@@ -145,7 +186,7 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 - [ ] After merge: run `usage-stats.sql` once in Supabase (optional; shows the real database size), and check the first Monday's email arrives.
 - [x] Still to do for the free setup: a written fallback plan (where to move if Vercel objects), and confirm the daily digest job keeps the Supabase project active. **Done: `HOSTING-FALLBACK.md`; the daily job runs every day and reads the database, which keeps the project active.**
 
-### Home page redesign (design work, **not committed**, on local branch `feature/home-banner-library`)
+### Home page redesign (merged; branch `feature/home-banner-library`)
 - Decided: the curved-library photo (Unsplash, free licence) as the home banner, text on the left, the existing content kept but the WhatsApp button removed and the line "Our platform is dedicated to providing authentic and comprehensive books on theory, practical, and history of Hindustani Classical music." added; a tiny publisher line under the extra-bold title; no logo in the banner; the navbar name hides on the home page until the visitor scrolls; tabs are plain regular-weight capitals with a gold underline on the current page; search, account and cart are round dark glass buttons.
 - Theme: kept Royal Crimson & Gold, with a deeper, shaded maroon and a soft crimson glow behind every page (lighter in the middle, darker at the sides) instead of near-black. Other themes were previewed (Midnight Indigo, Sandalwood & Peacock) and rejected; the preview sheets live in `design-options/` outside the repo.
 - Lesson: the Tailwind colour settings only reload after restarting the dev server with `.next` cleared; a stale server previews the old colours.
@@ -173,7 +214,7 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 - [~] **Razorpay keys on Vercel** — **TEST keys are in and working** (Bharani added them to Production on 2026-10-26; Preview should also use test keys, never live). **Live keys** still need Bharani's GST/PAN verification; at cutover swap both Production values for the real live pair (the same live key the old site uses — never regenerate the Live key) and redeploy. Env-var changes only apply to deployments made after saving.
 - [ ] **Email domain** — the three DNS records for `mail.sangitshreeprakashan.com` (see Notifications below), and a decision on which Resend account owns production email.
 - [ ] **Meta Business Verification** (2–4 weeks) — gates WhatsApp to real customers, WhatsApp login codes and the admin users-page code.
-- [ ] **Domain cutover plan** — the old site still serves `sangitshreeprakashan.com`.
+- [~] **Domain cutover plan** — written in `CUTOVER-PLAN.md`; the old site still serves `sangitshreeprakashan.com` until the switch.
 - [ ] **Vercel preview protection** — preview deployments sit behind a Vercel login (team `meetbharani91-5980s-projects`), so nobody outside the team can open a PR preview. Settings → Deployment Protection → "Only Production Deployments" opens them.
 
 ### Before launch, mostly quick
@@ -182,7 +223,7 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 - [ ] **Revert the temporary admin alert number** to +917408452828 (currently +918874592121 for testing) — only when the owner says so.
 - [ ] Reset the invoice counter to 1 and clear the test orders and test accounts.
 - [ ] Google sign-in branding (needs Supabase Custom Domain, plus the Google consent-screen name).
-- [ ] Confirm the legal wording; decide the real delivery time (7 days is a placeholder); decide whether returned orders count toward revenue.
+- [ ] Confirm the legal wording and the real dispatch time. (Delivery time 3-7 days and returned orders not counting as revenue were decided 2026-12-03 and are built.)
 - [ ] Manual logged-in pass on the live site (Google/phone sign-in, profile, Orders, Wishlist, sign-out) once login works there. Now also the first real check of sign-in, payment and real-order invoices on Next 15 / React 19 (PR #30 was only tested locally, where `.env.local` has a placeholder service-role key and no Razorpay keys).
 
 ### Next work, no outside dependency — **all built 2026-10-22/23, all merged 2026-10-24**
@@ -230,8 +271,8 @@ All three stories in `razorpay-integration-user-stories.md` are built:
   - **Real PIN-code check** (branch `feature/pincode-validation`): beyond the 6-digit format, the PIN must exist in the **official All India Pincode Directory** (Department of Posts via data.gov.in, Government Open Data License - India), bundled in the repo as `data/pincodes.json` (426 KB, **19,586 unique PINs**, 36 states/UTs, 749 districts; built `2026-10-20` from 165,627 post-office rows). No outside service at runtime — lookups (`lib/pincode-lookup.ts`, server-only, used by `GET /api/pincode?code=` and `POST /api/checkout/create-order`) are instant and can't be taken down by a third party; `lib/pincode.ts` holds only the browser-safe helpers. **The PIN field comes first** (Phone → PIN → City / State → Address, with a hint "Enter your PIN code first — we'll fill in your city and state"). As soon as all 6 digits are typed the form shows `✓ <districts>, <state>` and **State and City follow the PIN every time it changes** (City = the PIN's most common district, with the others offered as one-tap "Also in:" choices; edits made afterwards for the same PIN are kept). A border PIN keeps the customer's state if it is one of its states and otherwise switches to the PIN's main state; a PIN with no state on record leaves State alone; a PIN that isn't listed changes nothing. A PIN that isn't listed (e.g. 999999) is flagged and blocks until the customer ticks **"My PIN code is correct"** (the list is refreshed about yearly, so brand-new PINs can lag — a real customer is never locked out); `create-order` re-checks before any payment starts and honours the tick (`pincodeConfirmed`). A State that clearly doesn't match blocks with one-tap **"Use <state>"** buttons; matching is lenient (Delhi/NCT of Delhi, Orissa/Odisha, Uttaranchal/Uttarakhand…), the server does not block on state mismatch, **52 border PINs list several states and any of them is accepted** (e.g. 396230 Gujarat / Dadra & Nagar Haveli, 110025 Delhi / Uttar Pradesh), and the ~100 PINs with no state in the source are never held against the customer. **Verified:** all 19,586 PINs from the original government CSV were checked against the running site — 19,586 found with exactly the source's states, and 0 of 3,000 random non-listed numbers wrongly accepted; plus the form in a browser (autofill, wrong state + one-tap fix, border PIN, no-state PIN, fake PIN + tick, real PIN through to payment). **Refresh yearly:** download the latest CSV from data.gov.in, run `node scripts/build-pincodes.mjs <csv path>`, commit the regenerated `data/pincodes.json`. Known limits: city isn't checked against the PIN (post-office and district names vary), and a customer who ticks the box can still enter a PIN that isn't real.
 - [x] **Saved addresses for returning customers** (branch `feature/saved-addresses`, built on `feature/pincode-validation`): a signed-in customer no longer retypes their address on every order. At checkout the **"Save address"** tick (on by default, with an optional name such as Home/Office) keeps the address when they continue to payment; saved addresses show as cards under "Your saved addresses" (one tap fills name, phone, PIN, city, state and address), **"+ Use a new address"** clears the fields, and the **default address fills in automatically** when checkout opens. Duplicates are skipped, the first address saved becomes the default, and a saved address keeps the customer's own city name (the PIN lookup does not overwrite it). `/profile` has a new **Addresses** tab: see all saved addresses, **Make default**, **Delete** (with confirmation). Max **5** per customer (enforced by the database as well); guests see a "Sign in" hint. Data lives in a new `saved_addresses` table (`saved-addresses.sql`, also appended to `supabase/schema.sql`) with row-level security so a customer only ever sees and changes their own rows — **the SQL has been run on the live database** (2026-10-20); the site still works without the table (the list is just empty). Code: `lib/addresses.ts`, `lib/addresses-store.ts` (loaded/cleared from `AuthListener` like the wishlist), `app/checkout/page.tsx`, `app/profile/page.tsx`. Not done: editing a saved address in place (save a new one and delete the old), a guest/device-only save, and saving the email.
 - [x] Cart-badge hydration mismatch and checkout step-transition/padding bugs found while testing this branch end-to-end — fixed (not originally part of the review, surfaced during manual testing).
-- [ ] **Before this can actually run:** `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` need to be real values in `.env.local`/Vercel — test-mode keys (available immediately from the Razorpay dashboard, no approval needed) are enough to test the whole flow now; live keys need Bharani's GST/PAN account verification to go live for real. Same Razorpay account as the existing sangitshreeprakashan.com site — generating test keys doesn't touch anything live there.
-- [ ] End-to-end test once test-mode keys exist: pay with Razorpay's documented test card/UPI, confirm the order actually saves, then deliberately fail/cancel a payment and confirm no order is created — **and specifically try to replay a payment or tamper with the cart to confirm the new amount-tie/replay-block protections actually hold**
+- [x] (Done: test keys are on Vercel since 2026-10-26; live keys wait for the cutover.) **Before this can actually run:** `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` need to be real values in `.env.local`/Vercel — test-mode keys (available immediately from the Razorpay dashboard, no approval needed) are enough to test the whole flow now; live keys need Bharani's GST/PAN account verification to go live for real. Same Razorpay account as the existing sangitshreeprakashan.com site — generating test keys doesn't touch anything live there.
+- [~] (Partly done 2026-10-26: successful payment saved an order, failed attempt made none. Cancelled-payment, replay and tamper attempts still open; see "Before launch".) End-to-end test once test-mode keys exist: pay with Razorpay's documented test card/UPI, confirm the order actually saves, then deliberately fail/cancel a payment and confirm no order is created — **and specifically try to replay a payment or tamper with the cart to confirm the new amount-tie/replay-block protections actually hold**
 - [x] ~~Blocked on PRs #9 and #10 merging first~~ — done, all PRs #8–#17 are merged to master
 
 ### Book content
@@ -336,7 +377,7 @@ All three stories in `razorpay-integration-user-stories.md` are built:
 ### Needed before real customers
 - [x] **Legal pages — drafted 2026-10-15** (`/privacy`, `/terms`, `/shipping-returns`, shared `components/LegalPage.tsx`, linked from the footer, added to the sitemap). Policy choices made by the owner: returns only for damaged/wrong books; cancellation allowed before the order ships; free shipping, about 7 days. **Still to confirm with Bharani / get a professional review before launch:** the 7-day window to report a damaged/wrong book and the "refund in 5–7 working days" line (both my wording, not given by the owner); the Terms' governing law/courts (India, Kanpur); the data-sharing list in the Privacy Policy (Razorpay, Supabase, Resend, Meta/WhatsApp, Google, Vercel, courier); and that the footer's old tagline ("Publisher of Hindustani Classical Music Books · Kanpur, India") was replaced by the three legal links. The site is still on the mock payment on this branch, so the "Razorpay" wording becomes true when PR #11 merges.
 - [x] ~~Forgot/reset password~~ — **not needed (added in error, corrected 2026-10-12):** customers sign in with phone + OTP or Google, never a password they could forget; the reset flow was already built and then removed for that reason (see Customer accounts above). Only revisit if email/password login is ever brought back.
-- [ ] **Domain cutover plan** — `sangitshreeprakashan.com` already serves the old live website (and the existing site's email may depend on that DNS). Decide when/how the new site replaces it, how DNS changes without taking either down, and where each site's email keeps working.
+- [~] **Domain cutover plan** (plan written in `CUTOVER-PLAN.md`; the switch itself is open) — `sangitshreeprakashan.com` already serves the old live website (and the existing site's email may depend on that DNS). Decide when/how the new site replaces it, how DNS changes without taking either down, and where each site's email keeps working.
 - [ ] **Production environment on Vercel** — every secret set for Production + Preview + Development (Supabase URL/anon/service-role, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `WHATSAPP_*`, Razorpay keys, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `PHONE_AUTH_SECRET`, `CRON_SECRET`); then one real end-to-end test on the deployed URL.
 - [ ] **Google sign-in branding** (corrected 2026-10-12 — this is not about Supabase emails: phone and Google accounts don't receive any Supabase sign-up email). The real issue is the Google security email "You shared some Google Account data with `<project>.supabase.co`", which shows Supabase's raw domain instead of the shop's name and could look suspicious to customers. Fix needs Supabase's paid Custom Domain feature (tracked earlier in this file); the Google Cloud OAuth consent screen's app name/logo should also be set to the shop's.
 
