@@ -32,8 +32,13 @@ export default function PrivacyPage() {
                 Google. We also store the books you save to your wishlist and your order history.
               </p>
               <p>
-                <strong className="text-cream/80">On your device:</strong> your cart and basic usage counts (such as
-                page visits) are kept in your browser&rsquo;s local storage so the site works as expected.
+                <strong className="text-cream/80">On your device:</strong> your cart is kept in your browser&rsquo;s
+                local storage so the site works as expected.
+              </p>
+              <p>
+                <strong className="text-cream/80">Visit counts:</strong> we record anonymous page views, add-to-cart
+                and checkout steps on our own server to see how the site is used. We do not use cookies for this and we
+                do not store your IP address or any detail that identifies you.
               </p>
             </>
           ),
