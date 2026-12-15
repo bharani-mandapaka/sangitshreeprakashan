@@ -26,7 +26,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       <AuthListener />
       <AnalyticsTracker />
       {!isAdmin && <Navbar />}
-      {children}
+      {/* Screen readers use <main> to jump past the menu to the page content. */}
+      {isAdmin ? children : <main id="main">{children}</main>}
       {!isAdmin && <Footer />}
       {!isAdmin && <WhatsAppButton />}
       {!isAdmin && <CartDrawer />}

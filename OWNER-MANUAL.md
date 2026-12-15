@@ -6,10 +6,6 @@ staff, not for developers. Technical details live in `CLAUDE.md` and `BACKUP-AND
 - **The shop:** https://sangit-shree-prakashan.vercel.app (moves to https://sangitshreeprakashan.com at the domain switch)
 - **The admin panel:** add `/admin` to the shop address and sign in with the admin password.
 
-> A few parts described here arrive with pull requests that were still open when this was written
-> (Dec 2026): the **Download Invoice** button after payment, the **"3–7 days"** delivery wording, and
-> the **weekly backup email**. Until they are merged, those parts are not on the live site yet.
-
 ---
 
 ## 1. Every day (10 minutes)
