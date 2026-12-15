@@ -9,15 +9,15 @@
 ## Open tasks at a glance (2026-12-15)
 
 **You or the owner can do now**
-1. Run `delivery-wording-migration.sql` in Supabase (or confirm it ran).
+1. [x] `delivery-wording-migration.sql` run in Supabase (2026-12-15, owner confirmed it worked).
 2. Confirm the Monday backup email arrived at the shop Gmail (first due 2026-12-07).
-3. One live test order: Download Invoice button (also in a private window), "3-7 days" wording, Amount Paid, Shipped and Delivered emails with India time, cancel prompt. Also try a cancelled payment and a replayed or tampered payment.
+3. **Do this last (owner's choice, it costs a real payment):** one live test order: Download Invoice button (also in a private window), "3-7 days" wording, Amount Paid, Shipped and Delivered emails with India time, cancel prompt. Also try a cancelled payment and a replayed or tampered payment.
 4. Confirm the real dispatch time (the owner said 2 days is the maximum).
 5. Run `order-cancelled-migration.sql` if not yet run, read the wording in Admin → Notifications, switch the rule on.
 6. Switch on the critical-error alert rule and add recipients (it is seeded off, nobody listed).
 7. Add the daily and weekly summary rules if wanted (none exist, so digests go to nobody).
 8. Two-step login on the shop Gmail (unconfirmed); confirm international cards are off in Razorpay.
-9. Read the legal pages (`/privacy`, `/terms`, `/shipping-returns`) and the contact details; get a professional review of the 7-day damaged-book window, "refund in 5-7 working days", the Kanpur courts line and the data-sharing list.
+9. Legal pages read on the live site 2026-12-15. Found: (a) `/contact` lists `info@sangitshreeprakashan.com`, which cannot receive mail yet; (b) the footer and contact page show a second phone, +91 933-611-2507, that the legal pages don't, so confirm it is right; (c) the three legal pages still say "Last updated: 15 October 2026" although the delivery wording changed in December; (d) the Privacy Policy says usage counts are kept in the browser, but anonymous page-view counts are recorded on our server (no cookies, no IPs); (e) footer tagline "since decades" should read "for decades"; (f) consider naming a grievance contact (Indian e-commerce rules). Fixes for (a), (c), (d), (e) are on local branch `fix/legal-page-wording` (not pushed); owner confirmed 2026-12-15 that +91 740-845-2828 is the primary and +91 933-611-2507 the secondary number, so (b) is fine. **(g) New finding: the "Send Message" form on `/contact` is a mock** (it only shows a success message after 0.8 s, `app/contact/page.tsx` `handleSubmit`), so no enquiry is delivered anywhere. Needs a real send (email to the shop Gmail) before launch. Then get a professional review of the 7-day damaged-book window, "refund in 5-7 working days", the Kanpur courts line and the data-sharing list.
 10. Optional: run `usage-stats.sql`.
 11. Resolve the test errors in Admin → System (local testing wrote them to the live table).
 
@@ -27,7 +27,7 @@
 14. Supabase Site URL (still localhost, so Google sign-in on the live site goes to localhost).
 15. Vercel preview protection: set to "Only Production Deployments" so PR previews open for outsiders.
 16. Resend email domain (three DNS records for `mail.sangitshreeprakashan.com`; the domain is claimed by another Resend team) and which Resend account owns production email. Until then customer emails reach only the owner address.
-17. Meta Business Verification (2-4 weeks) and the reason for the earlier rejection. Gates WhatsApp to real customers, WhatsApp login codes, the admin users-page code and the approved login-code template.
+17. Meta Business Verification (2-4 weeks). **On hold (owner, 2026-12-15).** Reason found: status "Unverified / needs more information"; the document submitted on 2026-10-25 for the legal name "Sangit Shree Prakashan" is not an accepted type. Fix: upload a business licence/permit (e.g. Shop and Establishment), a registration certificate (e.g. Udyam, firm registration) or a bank statement/letter whose name matches exactly, then resubmit. Meta lists the address as "Gurudev-Zoo Road, Kanpur Nagar"; the site says "Gurudev Zoo Rd., Kanpur", so make them match. Gates WhatsApp to real customers, WhatsApp login codes, the admin users-page code and the approved login-code template.
 18. Hostinger access, and a working `info@sangitshreeprakashan.com` (the domain has no mail records yet).
 19. Domain cutover (`CUTOVER-PLAN.md`), then set `NEXT_PUBLIC_SITE_URL`, redeploy, add to Google Search Console and submit the sitemap; swap Razorpay to the live key pair (never regenerate the live key).
 
