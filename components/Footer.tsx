@@ -50,9 +50,9 @@ export default function Footer() {
 
           {/* Categories */}
           <div>
-            <h4 className="font-cinzel text-gold font-semibold text-sm uppercase tracking-widest mb-4">
+            <h2 className="font-cinzel text-gold font-semibold text-sm uppercase tracking-widest mb-4">
               Categories
-            </h4>
+            </h2>
             <ul className="space-y-2.5">
               {categories.map((c) => (
                 <li key={c.href}>
@@ -70,9 +70,9 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-cinzel text-gold font-semibold text-sm uppercase tracking-widest mb-4">
+            <h2 className="font-cinzel text-gold font-semibold text-sm uppercase tracking-widest mb-4">
               Quick Links
-            </h4>
+            </h2>
             <ul className="space-y-2.5">
               {quickLinks.map((l) => (
                 <li key={l.href}>
@@ -90,9 +90,9 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="font-cinzel text-gold font-semibold text-sm uppercase tracking-widest mb-4">
+            <h2 className="font-cinzel text-gold font-semibold text-sm uppercase tracking-widest mb-4">
               Contact
-            </h4>
+            </h2>
             <ul className="space-y-3">
               <li className="flex items-start gap-2.5 text-cream/55 text-sm">
                 <MapPin size={15} className="text-gold/60 mt-0.5 flex-shrink-0" />

@@ -127,18 +127,23 @@ export default function GallerySlideshow() {
         </div>
 
         {/* Dot indicators */}
-        <div className="flex items-center justify-center gap-1.5 mt-5">
+        <div className="flex items-center justify-center mt-4">
           {SLIDES.map((_, i) => (
             <button
               key={i}
               onClick={() => go(i, i > current ? 1 : -1)}
               aria-label={`Go to photo ${i + 1}`}
-              className={`rounded-full transition-all duration-300 ${
-                i === current
-                  ? 'w-6 h-2 bg-gold'
-                  : 'w-2 h-2 bg-gold/25 hover:bg-gold/50'
-              }`}
-            />
+              aria-current={i === current ? 'true' : undefined}
+              className="group h-6 min-w-6 px-[3px] flex items-center justify-center"
+            >
+              <span
+                className={`block rounded-full transition-all duration-300 ${
+                  i === current
+                    ? 'w-6 h-2 bg-gold'
+                    : 'w-2 h-2 bg-gold/25 group-hover:bg-gold/50'
+                }`}
+              />
+            </button>
           ))}
         </div>
 
