@@ -18,7 +18,7 @@ export default function LegalPage({
   sections: LegalSection[];
 }) {
   return (
-    <main className="pt-32 pb-24 px-4 sm:px-6 lg:px-8">
+    <div className="pt-32 pb-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <p className="font-cinzel text-gold/70 text-xs uppercase tracking-[0.3em] mb-3">
           Sangit Shree Prakashan
@@ -42,6 +42,6 @@ export default function LegalPage({
           Questions? <Link href="/contact" className="text-gold hover:underline">Contact us</Link>.
         </p>
       </div>
-    </main>
+    </div>
   );
 }
