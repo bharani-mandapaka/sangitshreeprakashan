@@ -251,6 +251,7 @@ export default function ContactPage() {
                   <textarea
                     className="input-gold h-36 resize-none"
                     required
+                    maxLength={3000}
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
                     placeholder="Tell us how we can help…"

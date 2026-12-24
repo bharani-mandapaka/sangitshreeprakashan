@@ -32,13 +32,21 @@ export default function PrivacyPage() {
                 Google. We also store the books you save to your wishlist and your order history.
               </p>
               <p>
+                <strong className="text-cream/80">When you use the contact form:</strong> your name, email address,
+                phone number (if you give it), subject and message, which are emailed to us so we can reply.
+              </p>
+              <p>
+                <strong className="text-cream/80">To limit abuse:</strong> we keep your IP address for a short time when
+                you send the contact form or try to sign in, so one visitor can&rsquo;t flood the site with requests.
+              </p>
+              <p>
                 <strong className="text-cream/80">On your device:</strong> your cart is kept in your browser&rsquo;s
                 local storage so the site works as expected.
               </p>
               <p>
                 <strong className="text-cream/80">Visit counts:</strong> we record anonymous page views, add-to-cart
-                and checkout steps on our own server to see how the site is used. We do not use cookies for this and we
-                do not store your IP address or any detail that identifies you.
+                and checkout steps on our own server to see how the site is used. These counts use no cookies, and we
+                do not store your IP address or any detail that identifies you with them.
               </p>
             </>
           ),
