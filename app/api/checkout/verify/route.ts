@@ -28,11 +28,11 @@ import { createInvoiceLinkToken } from '@/lib/invoice-link';
 //   3. That specific razorpay_payment_id hasn't already been used to create
 //      an order — otherwise the same successful payment could be resubmitted
 //      repeatedly to create any number of orders from a single charge.
-// Dispatch within 2 days, then 3-7 days to reach the customer (it depends on the city). The customer is
-// told the range, not a date. The date saved on the order is the latest case (2 + 7 days).
+// Dispatch within 2 days, then 3-10 days to reach the customer (it depends on the city). The customer is
+// told the range, not a date. The date saved on the order is the latest case (2 + 10 days).
 const DISPATCH_DAYS = 2;
 const DELIVERY_DAYS_MIN = 3;
-const DELIVERY_DAYS_MAX = 7;
+const DELIVERY_DAYS_MAX = 10;
 const EXPECTED_DELIVERY_DAYS = DISPATCH_DAYS + DELIVERY_DAYS_MAX;
 
 export async function POST(req: NextRequest) {

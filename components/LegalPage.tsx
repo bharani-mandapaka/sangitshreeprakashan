@@ -6,7 +6,7 @@ export interface LegalSection {
   body: ReactNode;
 }
 
-export const LEGAL_LAST_UPDATED = '15 December 2026';
+export const LEGAL_LAST_UPDATED = '26 December 2026';
 
 export default function LegalPage({
   title,

@@ -85,7 +85,7 @@ Key Tailwind classes in use: `text-gold`, `text-cream`, `bg-dark`, `input-gold`,
 | Book images | Real — all 36 books have real cover photos |
 | Admin auth | Real, but password-based — signed httpOnly session cookie (`lib/admin-auth.ts`), password lives server-only in `ADMIN_PASSWORD` env var, never committed to the repo. Rate-limited (see Abuse limits). The password field has a show/hide toggle (PR #32). Not NextAuth/Google yet (see Phase 2). |
 | Legal pages | Real, wording still to confirm — `/privacy`, `/terms`, `/shipping-returns` (shared `components/LegalPage.tsx`), linked from the footer and in the sitemap (PR #14) |
-| Cancellations & returns | Partly real — `/profile` → Orders shows "Cancel this order" (pending/confirmed) and "Return or report a problem" (delivered, 7-day window); both open WhatsApp to the shop with the order ID pre-typed (PR #14). Admins can mark a delivered order **Returned** in `/admin/orders`, which sets `returned_at` and notifies the customer once (PR #15). No in-site request form, admin refund action or Razorpay refunds yet |
+| Cancellations & returns | Partly real — `/profile` → Orders shows "Cancel this order" (pending/confirmed) and "Return or report a problem" (delivered, 3-day window); both open WhatsApp to the shop with the order ID pre-typed (PR #14). Admins can mark a delivered order **Returned** in `/admin/orders`, which sets `returned_at` and notifies the customer once (PR #15). No in-site request form, admin refund action or Razorpay refunds yet |
 | SEO metadata | Real — generateMetadata() on all public pages |
 | Sitemap | Real — auto-generated at /sitemap.xml for all pages + 36 books |
 

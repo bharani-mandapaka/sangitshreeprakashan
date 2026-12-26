@@ -27,7 +27,7 @@ export default function ShippingReturnsPage() {
               </p>
               <p>
                 We dispatch your order within <strong className="text-cream/80">2 days</strong>. After that it usually
-                reaches you in <strong className="text-cream/80">3–7 days</strong>, depending on your city. This is an
+                reaches you in <strong className="text-cream/80">3–10 days</strong>, depending on your city. This is an
                 estimate, not a guarantee. Courier delays, public holidays and remote locations can add time.
               </p>
               <p>
@@ -60,9 +60,9 @@ export default function ShippingReturnsPage() {
               </p>
               <p>To report a problem:</p>
               <ul className="list-disc pl-5 space-y-1.5">
-                <li>Contact us within 7 days of delivery with your order ID.</li>
+                <li>Contact us within 3 days of delivery with your order ID.</li>
                 <li>Send a clear photo of the book and the parcel by WhatsApp or email.</li>
-                <li>We will arrange a replacement, or a refund if a replacement is not possible.</li>
+                <li>We will replace the book free of cost.</li>
               </ul>
             </>
           ),
@@ -71,8 +71,19 @@ export default function ShippingReturnsPage() {
           heading: 'Refunds',
           body: (
             <p>
-              Approved refunds go back to the original payment method. They usually appear within 5&ndash;7 working
-              days, depending on your bank.
+              We do not give refunds for returns: a damaged or wrong book is replaced free of cost. If an order is
+              cancelled before it ships, the amount you paid goes back to your original payment method, usually within
+              5&ndash;7 working days, depending on your bank.
+            </p>
+          ),
+        },
+        {
+          heading: 'Complaints',
+          body: (
+            <p>
+              For any complaint, contact Sangit Shree Prakashan at{' '}
+              <a href={`mailto:${CONTACT.email1}`} className="text-gold hover:underline">{CONTACT.email1}</a> or{' '}
+              {CONTACT.phone1}.
             </p>
           ),
         },

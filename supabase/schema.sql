@@ -284,9 +284,9 @@ values (
   'both',
   array['{{customer_email}}'],
   'We''ve Received Your Returned Book — {{order_id}} | Sangit Shree Prakashan',
-  E'Dear {{customer_name}},\n\nWe have received the book(s) you returned for order {{order_id}} on {{returned_at}}.\n\nReturned\n--------\n{{items_list}}\n\nOur team will check them and get in touch shortly about your replacement or refund, as set out in our Shipping, Cancellation & Returns policy. If you have any questions, please reach us at {{support_email}} or {{support_phone}}.\n\nThank you for your patience.\n\nWarm regards,\nSangit Shree Prakashan',
+  E'Dear {{customer_name}},\n\nWe have received the book(s) you returned for order {{order_id}} on {{returned_at}}.\n\nReturned\n--------\n{{items_list}}\n\nOur team will check them and get in touch shortly about your replacement, as set out in our Shipping, Cancellation & Returns policy. If you have any questions, please reach us at {{support_email}} or {{support_phone}}.\n\nThank you for your patience.\n\nWarm regards,\nSangit Shree Prakashan',
   array['{{customer_phone}}'],
-  E'*We''ve received your returned book* 📦\n\n*Order ID:* {{order_id}}\nReceived on {{returned_at}}.\n\nWe''ll check it and contact you shortly about your replacement or refund.\n\nNeed help? Write to us at {{support_email}} or call {{support_phone}}.',
+  E'*We''ve received your returned book* 📦\n\n*Order ID:* {{order_id}}\nReceived on {{returned_at}}.\n\nWe''ll check it and contact you shortly about your replacement.\n\nNeed help? Write to us at {{support_email}} or call {{support_phone}}.',
   true,
   'customer'
 )
