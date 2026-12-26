@@ -6,6 +6,11 @@
 >
 > Updated 2026-11-05: two more features are built but **not merged yet** (PRs open: `feature/critical-error-alerts`, `feature/book-sample-pages`), Razorpay TEST keys are now live on Vercel, and see "Since 2026-10-24" below.
 
+> Updated 2026-12-27: the work described as unmerged above has since been merged, along with the launch
+> hardening (#46: security update, browser protections, accessibility, old-link redirects) and the
+> contact form and legal wording fixes (#47). Open: the policy changes (#48: 3-day report window,
+> 3–10 day delivery, replacement or refund, grievance officer).
+
 ## Done
 
 ### Foundation
@@ -99,7 +104,7 @@ was ruled out — no GSTIN/HSN/tax fields, just a plain Bill of Supply.
 ## Since 2026-10-24
 
 ### Delivery wording and returned orders (branch `chore/delivery-text-and-returned-revenue`, stacked on `fix/await-status-notifications`)
-- Decided 2026-12-03 by the owner: dispatch within **2 days**, delivery **3-7 days** (depends on the city), shipping **free**; a returned-and-refunded order does **not** count as revenue but its data stays (status Returned, shown on the dashboard and Orders header); a replacement keeps the order as Delivered so it counts.
+- Decided 2026-12-03 by the owner: dispatch within **2 days**, delivery **3–10 days** (changed 2026-12-26 from 3-7; depends on the city), shipping **free**; a returned-and-refunded order does **not** count as revenue but its data stays (status Returned, shown on the dashboard and Orders header); a replacement keeps the order as Delivered so it counts.
 - [x] Wording changed on the checkout confirmation screen, the Shipping page and the order-placed email; revenue excludes returned orders (admin dashboard, Orders header, daily and weekly digests).
 - [ ] After merge: run `delivery-wording-migration.sql` once in Supabase (fixes the sentence "reach you by ..." in the live order-placed email).
 - [ ] Owner still to confirm the real dispatch time ("2 days" is what they said is the maximum).

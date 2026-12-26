@@ -62,7 +62,10 @@ export default function ShippingReturnsPage() {
               <ul className="list-disc pl-5 space-y-1.5">
                 <li>Contact us within 3 days of delivery with your order ID.</li>
                 <li>Send a clear photo of the book and the parcel by WhatsApp or email.</li>
-                <li>We will replace the book free of cost.</li>
+                <li>
+                  If a book arrives damaged or is not the one you ordered, we will replace it free of cost. If you prefer a
+                  refund, or a replacement is not available, we will refund the full amount you paid.
+                </li>
               </ul>
             </>
           ),
@@ -71,20 +74,23 @@ export default function ShippingReturnsPage() {
           heading: 'Refunds',
           body: (
             <p>
-              We do not give refunds for returns: a damaged or wrong book is replaced free of cost. If an order is
-              cancelled before it ships, the amount you paid goes back to your original payment method, usually within
-              5&ndash;7 working days, depending on your bank.
+              Approved refunds, and refunds for orders cancelled before they ship, go back to your original payment
+              method, usually within 5&ndash;7 working days, depending on your bank.
             </p>
           ),
         },
         {
           heading: 'Complaints',
           body: (
-            <p>
-              For any complaint, contact Sangit Shree Prakashan at{' '}
-              <a href={`mailto:${CONTACT.email1}`} className="text-gold hover:underline">{CONTACT.email1}</a> or{' '}
-              {CONTACT.phone1}.
-            </p>
+            <>
+              <p>
+                For any complaint, contact our grievance officer,{' '}
+                <strong className="text-cream/80">Rohit Kumar (Publisher)</strong>, Sangit Shree Prakashan, at{' '}
+                <a href={`mailto:${CONTACT.email1}`} className="text-gold hover:underline">{CONTACT.email1}</a> or{' '}
+                {CONTACT.phone1}.
+              </p>
+              <p>We acknowledge complaints within 48 hours and resolve them within one month.</p>
+            </>
           ),
         },
         {

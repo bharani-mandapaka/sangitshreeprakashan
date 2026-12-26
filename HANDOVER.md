@@ -1,5 +1,8 @@
 # Sangit Shree Prakashan — Shreeyaanshi Handover
 
+> **Note (December 2026):** this document was last updated in July and is out of date in places.
+> `CLAUDE.md` is the current reference.
+
 > **Who this is for:** Shreeyaanshi — joining as the primary developer.
 > **Prepared by:** Bharani Mandapaka (founder + product lead).
 > **Date:** April 2026
