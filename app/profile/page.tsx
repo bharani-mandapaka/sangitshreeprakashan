@@ -17,8 +17,8 @@ import BookCard from '@/components/BookCard';
 
 type Tab = 'overview' | 'wishlist' | 'orders' | 'addresses';
 
-// Matches the policy on /shipping-returns: report a damaged/wrong book within 7 days of delivery.
-const RETURN_WINDOW_DAYS = 7;
+// Matches the policy on /shipping-returns: report a damaged/wrong book within 3 days of delivery.
+const RETURN_WINDOW_DAYS = 3;
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
