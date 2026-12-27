@@ -34,8 +34,12 @@ Rules worth knowing:
 - Each message goes out **only the first time** an order reaches that status. Changing a status back
   and forth does not send it again.
 - **Returned** can only be chosen for a **Delivered** order.
-- **Returned vs replacement:** if you **refund** a returned book, mark the order **Returned**. If you
-  send a **replacement** instead, leave the order as **Delivered**, so it still counts as a sale.
+- **Damaged or wrong books are replaced free of cost.** If the customer prefers a refund, or you
+  can't send a replacement, refund the full amount (report within 3 days of delivery).
+- If you send a replacement, leave the order as **Delivered**, so it still counts as a sale. Use
+  **Returned** only when you give money back.
+- **Complaints:** acknowledge within **48 hours** and resolve within **one month** (this is promised
+  on the website).
 - The Orders page shows the total sales, and returned & refunded orders separately ("not counted").
 - **Export CSV** downloads the orders list (for accounts or a spreadsheet).
 
