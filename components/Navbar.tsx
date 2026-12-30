@@ -49,7 +49,6 @@ export default function Navbar() {
   useEffect(() => { setMounted(true); }, []);
 
   const pathname = usePathname();
-  const hideName = pathname === '/' && !scrolled;
 
   return (
     <>
@@ -77,13 +76,8 @@ export default function Navbar() {
                   priority
                 />
               </div>
-              {/* On the home page the banner already shows the name, so this stays hidden until the
-                  visitor scrolls past it. Hidden with opacity, not removed, so the links don't shift. */}
-              <div
-                className={`hidden sm:block transition-opacity duration-500 ${hideName ? 'opacity-0' : 'opacity-100'}`}
-                aria-hidden={hideName}
-              >
-                <p className="font-cinzel text-gold font-black text-sm lg:text-base leading-tight">
+              <div>
+                <p className="font-cinzel text-gold font-black text-[13px] sm:text-sm lg:text-base leading-tight">
                   Sangit Shree Prakashan
                 </p>
                 <p className="font-devanagari text-cream/50 text-[10px] leading-tight">

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, Star, Package } from 'lucide-react';
-import HeroScroll from '@/components/HeroScroll';
+import HeroBanner from '@/components/HeroBanner';
 import BookCard from '@/components/BookCard';
 import GallerySlideshow from '@/components/GallerySlideshow';
 import { categoryMeta, type BookCategory } from '@/lib/books';
@@ -49,8 +49,8 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ── 3D Scroll Hero ─────────────────────────────────────────────── */}
-      <HeroScroll />
+      {/* ── Home banner ─────────────────────────────────────────────── */}
+      <HeroBanner />
 
       {/* ── Transition fade-in divider ─────────────────────────────────── */}
       <div className="h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
@@ -264,8 +264,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── WhatsApp CTA Banner ─────────────────────────────────────────── */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-crimson-700 via-crimson to-crimson-700 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_50%,_rgba(201,162,39,0.1)_0%,_transparent_70%)]" />
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#4a070c] relative overflow-hidden">
         <div className="max-w-3xl mx-auto text-center relative z-10">
           <h2 className="font-cinzel text-2xl sm:text-3xl font-bold text-cream mb-3">
             Have a question about our books?
