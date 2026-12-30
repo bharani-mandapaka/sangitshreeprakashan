@@ -68,9 +68,28 @@ export default function GallerySlideshow() {
         <div
           className="relative w-full rounded-2xl overflow-hidden border border-gold/20 bg-[#0C0102] shadow-[0_0_60px_rgba(0,0,0,0.8),0_0_30px_rgba(201,162,39,0.08)]"
           style={{ height: '560px' }}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
+          // Pause while a mouse rests on the photo. Touch is ignored, or a tap would leave it stuck.
+          onPointerEnter={(e) => { if (e.pointerType === 'mouse') setPaused(true); }}
+          onPointerLeave={() => setPaused(false)}
         >
+          {/* Fetch the next and previous photos early so they are ready when shown */}
+          {[1, SLIDES.length - 1].map((step) => {
+            const src = SLIDES[(current + step) % SLIDES.length];
+            return (
+              <Image
+                key={src}
+                src={src}
+                alt=""
+                aria-hidden="true"
+                fill
+                loading="eager"
+                fetchPriority="low"
+                className="object-contain opacity-0 pointer-events-none"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"
+              />
+            );
+          })}
+
           <AnimatePresence custom={direction} mode="wait">
             <motion.div
               key={current}
@@ -117,13 +136,6 @@ export default function GallerySlideshow() {
           <div className="absolute bottom-4 right-4 z-20 bg-black/60 backdrop-blur-sm border border-gold/15 rounded-full px-3 py-1 font-cinzel text-gold/70 text-xs">
             {current + 1} / {SLIDES.length}
           </div>
-
-          {/* Pause indicator */}
-          {paused && (
-            <div className="absolute top-4 right-4 z-20 bg-black/50 backdrop-blur-sm border border-gold/15 rounded-full px-3 py-1 font-cinzel text-gold/50 text-[10px] uppercase tracking-widest">
-              Paused
-            </div>
-          )}
         </div>
 
         {/* Dot indicators */}

@@ -29,7 +29,7 @@ const awards = [
 ];
 
 const stats = [
-  { icon: <BookOpen size={22} />, value: '20+',      label: 'Books Published' },
+  { icon: <BookOpen size={22} />, value: '30+',      label: 'Books Published' },
   { icon: <Users size={22} />,    value: '50,000+',  label: 'Students Served' },
   { icon: <Award size={22} />,    value: '130+',     label: 'Ragas Covered' },
   { icon: <MapPin size={22} />,   value: 'PAN India',label: 'Distribution' },
@@ -480,7 +480,7 @@ export default function AboutPage() {
           Explore Our Full Catalog
         </h2>
         <p className="text-cream/70 mb-8 max-w-xl mx-auto">
-          20+ books covering every aspect of Hindustani Classical Music - instrumental, vocal,
+          30+ books covering every aspect of Hindustani Classical Music - instrumental, vocal,
           raag theory, Kathak dance, and more.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

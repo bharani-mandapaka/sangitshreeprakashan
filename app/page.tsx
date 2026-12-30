@@ -45,7 +45,7 @@ export const metadata = {
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const featured = (await getFeaturedBooks()).slice(0, 8);
+  const featured = (await getFeaturedBooks()).slice(0, 4);
 
   return (
     <>
@@ -151,7 +151,8 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          {/* One row only: 2 books on phones, 3 on tablets, 4 on computers */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 max-sm:[&>*:nth-child(n+3)]:hidden sm:max-lg:[&>*:nth-child(n+4)]:hidden">
             {featured.map((book) => (
               <BookCard key={book.id} book={book} />
             ))}
