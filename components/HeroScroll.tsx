@@ -71,7 +71,7 @@ export default function HeroScroll() {
         {/* Stats */}
         <div className="flex items-center gap-8 sm:gap-10 mt-1">
           {[
-            { value: '20+', label: 'Titles' },
+            { value: '30+', label: 'Titles' },
             { value: '130+', label: 'Ragas Covered' },
             { value: '30+', label: 'Years of Trust' },
           ].map((stat) => (
