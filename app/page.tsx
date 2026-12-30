@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, Star, Package } from 'lucide-react';
-import HeroScroll from '@/components/HeroScroll';
+import HeroBanner from '@/components/HeroBanner';
 import BookCard from '@/components/BookCard';
 import GallerySlideshow from '@/components/GallerySlideshow';
 import { categoryMeta, type BookCategory } from '@/lib/books';
@@ -49,8 +49,8 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ── 3D Scroll Hero ─────────────────────────────────────────────── */}
-      <HeroScroll />
+      {/* ── Home banner ─────────────────────────────────────────────── */}
+      <HeroBanner />
 
       {/* ── Transition fade-in divider ─────────────────────────────────── */}
       <div className="h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
